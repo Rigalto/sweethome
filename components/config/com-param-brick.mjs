@@ -203,17 +203,17 @@ export const modeOfBrick = {
   wrd: 'wordle'
 }
 
-// à étudier : la fusion de viewOfMode et headerOfMode (deux tables par mode d'affichage)
-
-// les vues simples, selon le mode d'affichage : le module à charger (chemin sous '/components/') et la balise du
-// composant à afficher dans la zone principale ; 'attributes' : les attributs de la balise (une même vue pour
-// plusieurs briques) ; un mode absent de la table laisse la zone vide ('AppView')
+// les vues, selon le mode d'affichage : le module à charger (chemin sous '/components/') et la balise du composant à
+// afficher dans la zone principale ; 'attributes' : les attributs de la balise (une même vue pour plusieurs briques) ;
+// 'header' : la balise du contenu de la zone de gauche de l'en-tête (PC seulement, 'AppHeaderLeft'), un composant du
+// même module (une variante, '…-edit', n'a pas d'en-tête sans le déclarer) ; un mode absent de la table laisse la zone
+// vide ('AppView')
 export const viewOfMode = {
   g421: {module: 'game-components/game-421.mjs', tag: 'game-421-home'}, // l'accueil
   'g421-play': {module: 'game-components/game-421.mjs', tag: 'game-421'}, // le jeu
-  ajax: {module: 'view-components/view-ajax.mjs', tag: 'view-ajax'},
-  config: {module: 'view-components/view-config.mjs', tag: 'view-config'},
-  event: {module: 'view-components/view-event.mjs', tag: 'view-event'},
+  ajax: {module: 'view-components/view-ajax.mjs', tag: 'view-ajax', header: 'view-ajax-header'},
+  config: {module: 'view-components/view-config.mjs', tag: 'view-config', header: 'view-config-header'},
+  event: {module: 'view-components/view-event.mjs', tag: 'view-event', header: 'view-event-header'},
   meteo: {module: 'view-components/view-meteo.mjs', tag: 'view-meteo'},
   mines: {module: 'game-components/game-mines.mjs', tag: 'game-mines'},
   aliens: {module: 'game-components/game-aliens.mjs', tag: 'game-aliens'},
@@ -226,7 +226,7 @@ export const viewOfMode = {
   takuzu: {module: 'game-components/game-takuzu.mjs', tag: 'game-takuzu'},
   'takuzu-edit': {module: 'game-components/game-takuzu.mjs', tag: 'game-takuzu'}, // la saisie de l'énoncé
   wordle: {module: 'game-components/game-wordle.mjs', tag: 'game-wordle'},
-  timeline: {module: 'view-components/view-timeline.mjs', tag: 'view-timeline'},
+  timeline: {module: 'view-components/view-timeline.mjs', tag: 'view-timeline', header: 'view-timeline-header'},
   brain: {module: 'simu-components/simu-brain.mjs', tag: 'simu-brain'}, // le réseau de neurones
   conway: {module: 'simu-components/simu-conway.mjs', tag: 'simu-conway'}, // le jeu de la vie
   flock: {module: 'simu-components/simu-flock.mjs', tag: 'simu-flock'}, // la murmuration
@@ -240,47 +240,33 @@ export const viewOfMode = {
   ricochet: {
     module: 'view-components/view-apidoc.mjs',
     tag: 'view-apidoc',
+    header: 'view-apidoc-header',
     attributes: {docs: 'ricochet-docs/api/', source: 'https://github.com/Rigalto/ricochet/blob/main/'}
   },
   // la documentation générée de SweetHome (docs/api/, régénérée à chaque commit par .githooks/pre-commit)
   sweethome: {
     module: 'view-components/view-apidoc.mjs',
     tag: 'view-apidoc',
+    header: 'view-apidoc-header',
     attributes: {docs: '/docs/api/', source: 'https://github.com/Rigalto/sweethome/blob/main/'}
   },
   // les fiches d'une brique (univers-briques de cardScopes) : la liste, la fiche, sa saisie
-  cards: {module: 'view-components/view-cards.mjs', tag: 'view-cards'},
+  cards: {module: 'view-components/view-cards.mjs', tag: 'view-cards', header: 'view-cards-header'},
   'cards-card': {module: 'view-components/view-cards.mjs', tag: 'view-cards-card'},
   'cards-edit': {module: 'view-components/view-cards.mjs', tag: 'view-cards-edit'},
   // le plan des plantations (brique pli), calculé depuis la brique plt du même univers
   plantation: {module: 'view-components/view-plans.mjs', tag: 'view-plans-plantation'},
   // le plan d'un logement (briques plv et pln) : un fichier SVG dans Google Drive
-  planinv: {module: 'view-components/view-plans.mjs', tag: 'view-plans-building'},
+  planinv: {module: 'view-components/view-plans.mjs', tag: 'view-plans-building', header: 'view-plans-building-header'},
   // un objet en 3D (fichier STL d'une fiche Impressions 3D)
-  stl: {module: 'view-components/view-stl.mjs', tag: 'view-stl'},
+  stl: {module: 'view-components/view-stl.mjs', tag: 'view-stl', header: 'view-stl-header'},
   // les outils des Livres (brique rad) : la structure du roman courant…
   radar: {module: 'view-components/view-radar.mjs', tag: 'view-radar'},
   // les tâches de Google Tasks
-  tasks: {module: 'view-components/view-tasks.mjs', tag: 'view-tasks'},
+  tasks: {module: 'view-components/view-tasks.mjs', tag: 'view-tasks', header: 'view-tasks-header'},
   // les icônes : la liste (…/icn/table), l'éditeur d'icône (…/icn/edit)
-  icon: {module: 'view-components/view-icons.mjs', tag: 'view-icons'},
+  icon: {module: 'view-components/view-icons.mjs', tag: 'view-icons', header: 'view-icons-header'},
   'icon-edit': {module: 'view-components/view-icons.mjs', tag: 'view-icons'}
-}
-
-// le contenu de la zone de gauche de l'en-tête (PC seulement), selon le mode d'affichage : le module de la vue, chargé
-// à la demande, et la balise du composant
-export const headerOfMode = {
-  ajax: {module: 'view-ajax', tag: 'view-ajax-header'},
-  cards: {module: 'view-cards', tag: 'view-cards-header'},
-  config: {module: 'view-config', tag: 'view-config-header'},
-  event: {module: 'view-event', tag: 'view-event-header'},
-  icon: {module: 'view-icons', tag: 'view-icons-header'},
-  ricochet: {module: 'view-apidoc', tag: 'view-apidoc-header'},
-  sweethome: {module: 'view-apidoc', tag: 'view-apidoc-header'},
-  planinv: {module: 'view-plans', tag: 'view-plans-building-header'},
-  stl: {module: 'view-stl', tag: 'view-stl-header'},
-  tasks: {module: 'view-tasks', tag: 'view-tasks-header'},
-  timeline: {module: 'view-timeline', tag: 'view-timeline-header'}
 }
 
 // ////////////////////////////////////////////

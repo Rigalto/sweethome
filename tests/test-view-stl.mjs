@@ -3,7 +3,7 @@
 
 import './browser-fakes.mjs'
 import {describe, assert} from '../../ricochet/tests/kernel.mjs'
-import {viewOfMode, headerOfMode, viewActions, brickOfUnivers} from '/components/config/com-param-brick.mjs'
+import {viewOfMode, viewActions, brickOfUnivers} from '/components/config/com-param-brick.mjs'
 
 import {stlFile, stlOptions} from '/components/view-components/view-stl.mjs'
 
@@ -25,8 +25,8 @@ describe('STL — les objets', () => {
 })
 
 describe('STL — la vue', () => {
-  assert('la vue, l\'en-tête (sans « as »), les actions du bandeau', viewOfMode.stl.tag === 'view-stl' && headerOfMode.stl.tag === 'view-stl-header' &&
-    headerOfMode.stl.as === undefined && viewActions.stlRotate.dataEvent === 'stlRotate' && viewActions.stlCamera.dataEvent === 'stlCamera' &&
+  assert('la vue, l\'en-tête, les actions du bandeau', viewOfMode.stl.tag === 'view-stl' && viewOfMode.stl.header === 'view-stl-header' &&
+    viewActions.stlRotate.dataEvent === 'stlRotate' && viewActions.stlCamera.dataEvent === 'stlCamera' &&
     viewActions.stlFiles.content === 'view-stl-files')
   assert('l\'univers Bricolage/Électronique : plus d\'icônes ni de recherche', brickOfUnivers.ele.join() === 'not,ord,tdp,obj,stl,tsk')
 })

@@ -4,7 +4,7 @@
 import './browser-fakes.mjs'
 import {describe, assert} from '../../ricochet/tests/kernel.mjs'
 import {BALCONIES, BUILDING_PLANS, DEVICE_TEXTS, PLANTATION_DRAWING, deviceNatures, devicesItem, devicesSvg, layerItem, planCoord, plantationSvg, plansItem, potOfLabel} from '/components/view-components/view-plans.mjs'
-import {viewActions, headerOfMode, viewOfMode, modeOfBrick, universBricksIcon} from '/components/config/com-param-brick.mjs'
+import {viewActions, viewOfMode, modeOfBrick, universBricksIcon} from '/components/config/com-param-brick.mjs'
 
 const pot = (id, place, shape, center, size, plant = '', more = {}) => ({id, label: `Pot ${id}`, place, shape, center, size, plant, ...more})
 
@@ -72,7 +72,7 @@ describe('Plans — le plan d\'un logement (fichier SVG)', () => {
   assert('les coordonnées du chemin', JSON.stringify(planCoord('600,700')) === '{"x":600,"y":700}' && JSON.stringify(planCoord('12, 34')) === '{"x":12,"y":34}')
   assert('… absentes ou invalides : aucune', planCoord('') === null && planCoord(undefined) === null && planCoord('plan') === null && planCoord('1,2,3') === null && planCoord('-1,2') === null)
   assert('la vue, l\'en-tête et les actions du bandeau', modeOfBrick.plv === 'planinv' && modeOfBrick.pln === 'planinv' && universBricksIcon.pln === 'plan' && viewOfMode.planinv.tag === 'view-plans-building' &&
-    headerOfMode.planinv.tag === 'view-plans-building-header' && headerOfMode.planinv.as === undefined &&
+    viewOfMode.planinv.header === 'view-plans-building-header' &&
     viewActions.plansBuildingLayers.content === 'view-plans-building-layers' && viewActions.plansUpload.dataEvent === 'plansUpload')
 })
 

@@ -5,7 +5,7 @@
 import './browser-fakes.mjs'
 import {describe, assert} from '../../ricochet/tests/kernel.mjs'
 import {KEPT_DAYS, TRANSVERSE, transverseLimited, addDays, countByDay, dayBars, indicatorTotals, mondayOf, updatedIndicator, weekBars, frenchDue, isoDay, itemIds, listPalette, localDay, notesWithout, recurrenceOf, transverseTasks, withRecurrence, keptFolded, parentsOf, shownLists, shownTasks, tasksToComplete} from '/components/view-components/view-tasks.mjs'
-import {brickOfUnivers, headerOfMode, modeOfBrick, universBricksIcon, viewActions, viewOfMode} from '/components/config/com-param-brick.mjs'
+import {brickOfUnivers, modeOfBrick, universBricksIcon, viewActions, viewOfMode} from '/components/config/com-param-brick.mjs'
 import {paramText} from '/components/config/com-param-text.mjs'
 
 const lists = [{id: 'L1', title: 'Maison'}, {id: 'L2', title: 'Travail'}, {id: 'L3', title: 'Courses'}]
@@ -96,7 +96,7 @@ describe('Tâches — l\'indicateur', () => {
 
 describe('Tâches — la brique', () => {
   assert('dans l\'univers Bricolage/Électronique, icône tasks', brickOfUnivers.ele.includes('tsk') && universBricksIcon.tsk === 'tasks' && modeOfBrick.tsk === 'tasks')
-  assert('la vue, l\'en-tête, les actions du bandeau', viewOfMode.tasks.tag === 'view-tasks' && headerOfMode.tasks.tag === 'view-tasks-header' &&
+  assert('la vue, l\'en-tête, les actions du bandeau', viewOfMode.tasks.tag === 'view-tasks' && viewOfMode.tasks.header === 'view-tasks-header' &&
     viewActions.tasksLists.content === 'view-tasks-lists' && viewActions.tasksStats.content === 'view-tasks-stats' && viewActions.tasksReload.dataEvent === 'tasksReload')
   assert('les textes de la brique', paramText.brickUpperPluralLong.tsk === 'Tâches' && paramText.viewUpperSingularLong.tsk === 'Tâches')
 })
