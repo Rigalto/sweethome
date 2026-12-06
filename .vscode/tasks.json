@@ -1,0 +1,33 @@
+{
+  // Ctrl+Maj+B (Cmd+Maj+B sur macOS) régénère la documentation (docs/api), avec le générateur de Ricochet, dont le
+  // clone est à côté de celui de SweetHome (../ricochet, comme pour dev-server.mjs) ; ses avertissements arrivent dans
+  // le panneau Problèmes, avec un lien vers la ligne de la source.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SweetHome : générer la documentation",
+      "type": "shell",
+      "command": "node ../ricochet/tools/doc.mjs --lang fr --documented --guides docs --search components",
+      "group": {"kind": "build", "isDefault": true},
+      "presentation": {"reveal": "silent", "revealProblems": "onProblem"},
+      "problemMatcher": {
+        "owner": "sweethome-doc",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "severity": "warning",
+        "pattern": {
+          "regexp": "^warning\\s+(.+?):(\\d+)\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "message": 3
+        }
+      }
+    },
+    {
+      "label": "SweetHome : lancer les tests",
+      "type": "shell",
+      "command": "node tests/run.mjs",
+      "group": {"kind": "test", "isDefault": true},
+      "problemMatcher": []
+    }
+  ]
+}

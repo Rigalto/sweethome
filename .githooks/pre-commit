@@ -1,0 +1,12 @@
+#!/bin/sh
+# Régénère la documentation (docs/api) avec le générateur de Ricochet et l'ajoute au commit.
+# À activer une fois par clone :  git config core.hooksPath .githooks
+# Le clone de Ricochet est à côté de celui de SweetHome (../ricochet, comme pour dev-server.mjs).
+if [ ! -f ../ricochet/tools/doc.mjs ]; then
+  echo "pre-commit : ../ricochet/tools/doc.mjs introuvable, documentation non régénérée" >&2
+  exit 0
+fi
+node ../ricochet/tools/doc.mjs --lang fr --documented --guides docs --search components || exit 1
+# l'index est vidé d'abord : une page dont le nom n'a changé que par la casse (Windows, macOS) est renommée aussi
+git rm -r -q --cached --ignore-unmatch docs/api
+git add docs/api

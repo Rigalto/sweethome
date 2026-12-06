@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>SweetHome</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- icône de l'onglet : SVG (navigateurs récents), ICO sinon, PNG pour l'écran d'accueil des téléphones Apple -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- socket.io : pour l'interface avec Home Assistant (une version récente, le moment venu) -->
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.4.1/socket.io.js"></script> -->
+
+    <!-- chargement des styles et polices de caractères -->
+    <link rel="stylesheet" type="text/css" href="css/sweethome.css">
+
+    <!-- utilisation de mathJax -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+      // la carte des imports : Ricochet (local ou GitHub Pages) et les dossiers de SweetHome, sous la racine du site
+      // ('/' en local, '/sweethome/' sur GitHub Pages) ; les adresses qui ne sont pas des imports (images, sons,
+      // documentation) passent par import.meta.resolve(), qui applique la même carte
+      {
+        const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname)
+        const ricochet = isLocal ? '/ricochet/src/' : 'https://rigalto.github.io/ricochet/src/'
+        const base = new URL('.', location.href).pathname
+        const folders = ['components', 'assets', 'docs', 'tp']
+        const importMap = document.createElement('script')
+        importMap.type = 'importmap'
+        importMap.textContent = JSON.stringify({
+          imports: {
+            'ricochet/': ricochet,
+            'ricochet-docs/': `${ricochet}../docs/`, // la documentation générée de Ricochet (brique « Ricochet »)
+            ...Object.fromEntries(folders.map(folder => [`/${folder}/`, `${base}${folder}/`]))
+          }
+        })
+        document.currentScript.after(importMap)
+      }
+    </script>
+
+  </head>
+  <body>
+    <!-- écran de démarrage : affiché tout de suite, sans aucun module (les icônes sont recopiées du jeu d'icônes de
+         Ricochet), retiré quand l'interface est montée -->
+    <style>
+      #splash {
+        position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; grid-template-rows: 1fr auto;
+        background: oklch(98% .008 250); color: oklch(27% .018 250); font-family: system-ui, sans-serif;
+      }
+      #splash svg { fill: currentColor; flex: none; }
+      #splash .splash-main { display: grid; justify-items: center; gap: .6rem; }
+      #splash .splash-name { display: flex; align-items: center; gap: .5rem; font-size: 3rem; font-weight: 650;
+        color: oklch(20% .02 250); letter-spacing: -.01em; }
+      #splash .splash-name svg { width: 4rem; height: 4rem; color: oklch(50% .12 230); }
+      #splash .splash-by { display: flex; align-items: center; gap: .3rem; font-size: .95rem; color: oklch(48% .02 250); }
+      #splash .splash-by svg { width: 1.3rem; height: 1.3rem; }
+      #splash .splash-state { margin-top: 1.2rem; font-size: 1.1rem; color: oklch(40% .02 250); }
+      #splash .splash-state::after { content: ''; display: inline-block; width: 1.2em; text-align: left;
+        animation: splash-dots 1.2s steps(4) infinite; }
+      #splash.failed .splash-state { color: oklch(50% .18 25); }
+      #splash.failed .splash-state::after { content: none; }
+      #splash .splash-error { max-width: 36rem; padding: 0 1rem; font-size: .85rem; color: oklch(40% .02 250); text-align: center; }
+      #splash .splash-error button { margin-top: .6rem; padding: .3rem .9rem; border: 1px solid oklch(80% .02 250);
+        border-radius: .4rem; background: white; font: inherit; cursor: pointer; }
+      #splash .splash-info { padding: .6rem 1rem; font-size: .75rem; color: oklch(52% .015 250); text-align: center;
+        font-variant-numeric: tabular-nums; }
+      @keyframes splash-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    </style>
+    <div id="splash" role="status">
+      <div class="splash-main">
+        <div class="splash-name">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 10.5a1 1 0 0 1 2 0v3h3v-3a1 1 0 0 1 2 0v8a1 1 0 0 1-2 0v-3h-3v3a1 1 0 0 1-2 0zM9 10a2.5 3 0 0 1 0-6h2a2.5 3 0 0 1 2.5 3 1 1 0 0 1-2 0 0.5 1 0 0 0-0.5-1h-2a0.5 1 0 0 0 0 2h2a2.5 3 0 0 1 0 6h-2a2.5 3 0 0 1-2.5-3 1 1 0 0 1 2 0 0.5 1 0 0 0 0.5 1h2a0.5 1 0 0 0 0-2z"/></svg>SweetHome
+        </div>
+        <div class="splash-by">
+          Propulsé par<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14a5 9 0 0 1 10 0a1 1 0 0 1 -2 0a3 7 0 0 0 -6 0a1 1 0 0 1 -2 0zM10 14a4 6 0 0 1 8 0a1 1 0 0 1 -2 0a2 4 0 0 0 -4 0a1 1 0 0 1 -2 0zM16 14a3 4 0 0 1 6 0a1 1 0 0 1 -2 0a1 2 0 0 0 -2 0a1 1 0 0 1 -2 0zM10 17h2a1 1 0 0 1 0 2h-2a1 1 0 0 1 0 -2zM16.5 17h1a1 1 0 0 1 0 2h-1a1 1 0 0 1 0 -2zM21 17a1 1 0 0 1 0 2a1 1 0 0 1 0 -2z"/></svg>Ricochet
+        </div>
+        <div class="splash-state" name="state">Chargement des modules</div>
+        <div class="splash-error" name="error" hidden></div>
+      </div>
+      <div class="splash-info" name="info"></div>
+    </div>
+    <script>
+      // informations du bas de l'écran de démarrage, mises à jour jusqu'au retrait de l'écran
+      {
+        const splash = document.getElementById('splash')
+        const local = ['localhost', '127.0.0.1'].includes(location.hostname)
+        const started = performance.now()
+        const show = () => {
+          if (!splash.isConnected) { return }
+          const parts = [
+            local ? 'Développement local' : location.hostname,
+            local ? 'Ricochet local' : 'Ricochet GitHub Pages',
+            `${innerWidth} × ${innerHeight}`,
+            navigator.onLine ? null : 'Hors ligne',
+            `${((performance.now() - started) / 1000).toLocaleString('fr-FR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} s`
+          ]
+          splash.querySelector('[name="info"]').textContent = parts.filter(Boolean).join(' · ')
+          setTimeout(show, 100) // l'écran de démarrage précède Ricochet : pas de tâche planifiée possible
+        }
+        show()
+      }
+    </script>
+    <div id="root" hidden>
+      <app-main></app-main>
+    </div>
+    <script type="module">
+      // démarrage : items de configuration, premier chemin, montage de l'interface, écoute des changements de chemin
+      // les interrupteurs de débogage ($global.debug) sont décrits dans docs/DEBOGAGE.md
+      import {SANITIZER_ALLOW, start} from 'ricochet/ricochet.mjs'
+      import 'ricochet/ui/all.mjs' // tous les composants rc-*, le thème et le jeu d'icônes
+      import DOMPurify from '/tp/dompurify-3.5.1/purify.es.mjs'
+      import {driveConfig} from '/components/com-components/com-google-drive.mjs'
+      import {sweetHomeResolver} from '/components/com-components/com-path.mjs'
+      import '/components/app-components/app-main.mjs'
+
+      const splash = document.getElementById('splash')
+      splash.querySelector('[name="state"]').textContent = 'Chargement des réglages et de la page'
+      // le HTML d'origine extérieure est nettoyé par DOMPurify, enregistré auprès de Ricochet : il garde les composants
+      // de Ricochet qu'un contenu peut contenir (SANITIZER_ALLOW), et les <use> du SVG
+      const sanitizer = html => DOMPurify.sanitize(html, {
+        ADD_TAGS: [...SANITIZER_ALLOW.tags, 'use'],
+        ADD_ATTR: SANITIZER_ALLOW.attributes
+      })
+      start({root: '#root', storage: driveConfig, router: sweetHomeResolver, sanitizer})
+        .then(() => {
+          document.getElementById('root').hidden = false
+          splash.remove()
+        })
+        .catch(error => {
+          console.error('SweetHome : démarrage impossible', error)
+          splash.classList.add('failed')
+          splash.querySelector('[name="state"]').textContent = 'Démarrage impossible'
+          const detail = splash.querySelector('[name="error"]')
+          detail.textContent = error?.message ?? String(error)
+          const reload = document.createElement('button')
+          reload.textContent = 'Recharger la page'
+          reload.addEventListener('click', () => location.reload())
+          detail.append(document.createElement('br'), reload)
+          detail.hidden = false
+        })
+    </script>
+    </body>
+</html>

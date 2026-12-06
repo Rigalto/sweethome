@@ -1,0 +1,7 @@
+*.json
+node_modules/*
+components/*.json
+components/node_modules/*
+!docs/api/index.json
+!docs/api/search.json
+!.vscode/tasks.json
