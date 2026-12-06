@@ -17,8 +17,10 @@ import {WComponent, css} from 'ricochet/ricochet.mjs'
 import {googleAccount} from 'ricochet/adapters/google.mjs'
 import {cardFiles, cardFolder, cardTable, collate, openCards} from '/components/com-components/com-cards.mjs'
 import '/components/view-components/view-shared.mjs'
-import {AmbientLight, Box3, Color, HemisphereLight, Mesh, MeshStandardMaterial, OrbitControls, PerspectiveCamera, SRGBColorSpace,
-  STLLoader, Scene, Vector3, WebGLRenderer} from '/tp/three-187/three-stl.min.js'
+import {
+  AmbientLight, Box3, Color, HemisphereLight, Mesh, MeshStandardMaterial, OrbitControls, PerspectiveCamera, SRGBColorSpace,
+  STLLoader, Scene, Vector3, WebGLRenderer
+} from '/tp/three-187/three-stl.min.js'
 
 // les fiches dont les fichiers STL sont montrés
 const STL_SCOPE = 'ele-tdp'

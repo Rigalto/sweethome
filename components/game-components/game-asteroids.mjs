@@ -313,8 +313,13 @@ export class AsteroidsGame {
     while (this.flameDue >= 1) {
       this.flameDue--
       const direction = angle + Math.PI / 2 + random.float(-AR.flameDispersion, AR.flameDispersion)
-      this.flames.push({x: x - 6 * Math.sin(angle), y: y + 6 * Math.cos(angle), ...polar(AR.flameSpeed, direction),
-        hue: random.int(AR.flameHue[0], AR.flameHue[1]), age: 0})
+      this.flames.push({
+        x: x - 6 * Math.sin(angle),
+        y: y + 6 * Math.cos(angle),
+        ...polar(AR.flameSpeed, direction),
+        hue: random.int(AR.flameHue[0], AR.flameHue[1]),
+        age: 0
+      })
     }
   }
 
@@ -340,8 +345,15 @@ export class AsteroidsGame {
     this.safeZone = AR.shipSafeZone
     this.flames = []
     for (let i = 0; i < AR.fragmentCount; i++) {
-      this.fragments.push({x, y, ...polar(random.float(AR.fragmentSpeed[0], AR.fragmentSpeed[1]), random.float(2 * Math.PI)),
-        angle: random.float(2 * Math.PI), spin: random.float(AR.fragmentSpin[0], AR.fragmentSpin[1]) * sign(), hue: random.int(359), age: 0})
+      this.fragments.push({
+        x,
+        y,
+        ...polar(random.float(AR.fragmentSpeed[0], AR.fragmentSpeed[1]), random.float(2 * Math.PI)),
+        angle: random.float(2 * Math.PI),
+        spin: random.float(AR.fragmentSpin[0], AR.fragmentSpin[1]) * sign(),
+        hue: random.int(359),
+        age: 0
+      })
     }
     events.push('ship')
   }
@@ -380,8 +392,15 @@ export class AsteroidsGame {
       const type = random.next() < 0.45 + 0.55 / this.level ? 'miner' : 'army'
       const radius = AR.alienRadius[type]
       const fromLeft = random.bool()
-      this.alien = {type, radius, x: fromLeft ? -radius : ASTEROIDS_WIDTH + radius, y: random.int(ASTEROIDS_HEIGHT),
-        vx: fromLeft ? AR.alienSpeed : -AR.alienSpeed, vy: 0, turnTime: random.float(AR.alienTurn[0], AR.alienTurn[1])}
+      this.alien = {
+        type,
+        radius,
+        x: fromLeft ? -radius : ASTEROIDS_WIDTH + radius,
+        y: random.int(ASTEROIDS_HEIGHT),
+        vx: fromLeft ? AR.alienSpeed : -AR.alienSpeed,
+        vy: 0,
+        turnTime: random.float(AR.alienTurn[0], AR.alienTurn[1])
+      }
       this.alienFireTime = random.float(...AR.alienFire[type])
     }
     let alien = this.alien

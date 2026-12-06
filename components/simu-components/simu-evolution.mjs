@@ -1547,7 +1547,8 @@ export class SimuEvolutionPanel extends WComponent {
     this.elPause.hidden = !playing
     const f = this.fields
     f.generation.textContent = s.mode === 'generations' && s.target > s.generation + 1
-      ? `${formatNumber(s.generation, {locale: 'fr-FR', decimals: 0})} → ${formatNumber(s.target, {locale: 'fr-FR', decimals: 0})}` : formatNumber(s.generation, {locale: 'fr-FR', decimals: 0})
+      ? `${formatNumber(s.generation, {locale: 'fr-FR', decimals: 0})} → ${formatNumber(s.target, {locale: 'fr-FR', decimals: 0})}`
+      : formatNumber(s.generation, {locale: 'fr-FR', decimals: 0})
     f.step.textContent = `${formatNumber(s.step, {locale: 'fr-FR', decimals: 0})} / ${formatNumber(s.steps, {locale: 'fr-FR', decimals: 0})}`
     f.alive.textContent = `${formatNumber(s.alive, {locale: 'fr-FR', decimals: 0})} / ${formatNumber(s.population, {locale: 'fr-FR', decimals: 0})}`
     this.elDeaths.hidden = !s.deadly

@@ -204,7 +204,9 @@ export const sceneToXhtml = text => String(text ?? '').replaceAll('\r\n', '\n').
     t = t.replaceAll('...', '…') // points de suspension
     t = t.replace(/[ \u00a0]+([;:!?»])/g, '&nbsp;$1') // espaces insécables avant
     t = t.replace(/«[ \u00a0]+/g, '«&nbsp;') // espaces insécables après
-    t = t.replace(/\u0000(\d+)\u0000/g, (all, index) => kept[index].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
+    t = t.split('\u0000').map((part, index) => index % 2
+      ? kept[Number(part)].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+      : part).join('')
     return `<p>${t}</p>`
   }).join('\n')
 
@@ -433,7 +435,8 @@ class ViewRadar extends WComponent {
     const tables = this.#tables()
     const novel = cardTable('rom-nov').rows.find(row => row.id === this.novel.novel)
     // la cible : le roman ; ou le tome, le chapitre choisi (au montage, le courant ; sinon le premier du roman)
-    const list = level === 'tom' ? children(tables.tomes, this.novel.novel)
+    const list = level === 'tom'
+      ? children(tables.tomes, this.novel.novel)
       : level === 'chp' ? children(tables.tomes, this.novel.novel).flatMap(tome => children(tables.chapters, tome.id)) : []
     const current = {tom: this.novel.tome, chp: this.novel.chapter}[level]
     const wanted = this.target?.[level] ?? current
@@ -460,8 +463,14 @@ class ViewRadar extends WComponent {
       this.elText.innerHTML = `<div class="vrd-empty">${level === 'tom' ? 'Ce roman n\'a pas de tome.' : 'Ce roman n\'a pas de chapitre.'}</div>`
       return
     }
-    this.markdown = synopsisMarkdown({root, level, depth, field, separators: this.items[SYNOPSIS_ITEMS.separators] !== 'no',
-      headings: this.items[SYNOPSIS_ITEMS.headings] !== 'no'}, tables)
+    this.markdown = synopsisMarkdown({
+      root,
+      level,
+      depth,
+      field,
+      separators: this.items[SYNOPSIS_ITEMS.separators] !== 'no',
+      headings: this.items[SYNOPSIS_ITEMS.headings] !== 'no'
+    }, tables)
     this.elText.innerHTML = markdownToHtml(this.markdown)
   }
 
@@ -513,7 +522,9 @@ class ViewRadar extends WComponent {
     const all = totals.get(this.novel.novel) ?? {}
     const row = ({card, brick, depth, number: place, count, open}) => {
       const values = brick === 'scn' ? card : {...card, ...(totals.get(card.id) ?? {})}
-      const fold = brick === 'scn' ? '' : `<button class="vrd-fold" data-event="radarFold" data-param='${JSON.stringify({id: card.id})}'${count === 0 ? ' disabled' : ''}
+      const fold = brick === 'scn'
+        ? ''
+        : `<button class="vrd-fold" data-event="radarFold" data-param='${JSON.stringify({id: card.id})}'${count === 0 ? ' disabled' : ''}
         aria-expanded="${open}" title="${open ? 'Plier' : 'Déplier'} (${count})">${open ? '▾' : '▸'}</button>`
       return `<tr class="vrd-depth-${depth}" data-dblclick="radarOpen" data-param='${escapeHtml(JSON.stringify({id: card.id}))}' title="Double clic : la fiche">
         <td>${fold}${escapeHtml(place)}</td><td>${escapeHtml(card.label ?? '')}</td><td>${escapeHtml(card.title ?? '')}</td>

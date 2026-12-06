@@ -298,8 +298,13 @@ export class SudokuBoard {
    * @returns {{givens: string, digits: string, notes: number[], colors: string, cleared: number[][]}} La grille.
    */
   serialize () {
-    return {givens: writeGrid(this.givens), digits: writeGrid(this.digits), notes: Array.from(this.notes),
-      colors: writeGrid(this.colors), cleared: this.cleared.map(list => list.slice())}
+    return {
+      givens: writeGrid(this.givens),
+      digits: writeGrid(this.digits),
+      notes: Array.from(this.notes),
+      colors: writeGrid(this.colors),
+      cleared: this.cleared.map(list => list.slice())
+    }
   }
 
   /**
@@ -761,8 +766,14 @@ export function * sudokuGenerator (level, {attempts = 300} = {}) {
       yield {attempt, removed}
     }
     const result = new SudokuSolver(puzzle).solve()
-    const found = {statement: writeGrid(puzzle), solution: writeGrid(solution), level: result.level ?? 'easy', hardest: result.hardest,
-      givens: puzzle.filter(v => v !== 0).length, attempts: attempt}
+    const found = {
+      statement: writeGrid(puzzle),
+      solution: writeGrid(solution),
+      level: result.level ?? 'easy',
+      hardest: result.hardest,
+      givens: puzzle.filter(v => v !== 0).length,
+      attempts: attempt
+    }
     if (levelIndex(found.level) === target) { return {...found, exact: true} }
     if (best === null || levelIndex(found.level) > levelIndex(best.level) || (found.level === best.level && found.hardest > best.hardest)) { best = found }
   }
@@ -1023,8 +1034,15 @@ export class SudokuController extends WController {
       duration: this.duration,
       at: localDateTime(),
       device: displayMode, // 'pc' ou 'phone'
-      details: {level: this.level, origin: this.origin, givens: this.board.givens.filter(g => g !== 0).length,
-        hints: this.stats.hints, checks: this.stats.checks, autoNotes: this.stats.autoNotes, assists: this.stats.assists}
+      details: {
+        level: this.level,
+        origin: this.origin,
+        givens: this.board.givens.filter(g => g !== 0).length,
+        hints: this.stats.hints,
+        checks: this.stats.checks,
+        autoNotes: this.stats.autoNotes,
+        assists: this.stats.assists
+      }
     })
   }
 
@@ -1151,8 +1169,10 @@ export class SudokuController extends WController {
     this.draftHistory = []
     this.#start(statement, solutions[0], solvable ? level : null, 'statement')
     this.emit('sudokuValidated')
-    this.emit('sudokuMessage', {message: `Grille de niveau ${levelLabel(solvable ? level : null)}.` +
-      (solvable ? '' : ' L\'indice ne pourra pas toujours aider.')})
+    this.emit('sudokuMessage', {
+      message: `Grille de niveau ${levelLabel(solvable ? level : null)}.` +
+      (solvable ? '' : ' L\'indice ne pourra pas toujours aider.')
+    })
     return true
   }
 
@@ -1231,8 +1251,13 @@ export class SudokuController extends WController {
     const wrong = [...board.digits.keys()].filter(cell => board.digits[cell] !== 0 && String(board.digits[cell]) !== this.solution[cell])
     const ok = wrong.length === 0
     this.#persist()
-    this.emit('sudokuChecked', {ok, wrong, message: ok ? 'Aucune erreur dans les chiffres posés.'
-      : `${wrong.length} chiffre${wrong.length > 1 ? 's' : ''} faux.`})
+    this.emit('sudokuChecked', {
+      ok,
+      wrong,
+      message: ok
+        ? 'Aucune erreur dans les chiffres posés.'
+        : `${wrong.length} chiffre${wrong.length > 1 ? 's' : ''} faux.`
+    })
   }
 
   sudokuAutoNotesDispatched () {
@@ -1280,7 +1305,8 @@ export class SudokuController extends WController {
       text => {
         const statement = text.replace(/\s/g, '')
         if (!/^[0-9.]{81}$/.test(statement)) {
-          message(text.trim() === '' ? 'Le presse-papiers ne contient pas de texte.'
+          message(text.trim() === ''
+            ? 'Le presse-papiers ne contient pas de texte.'
             : 'Le presse-papiers ne contient pas un énoncé de sudoku : il faut 81 cases, ligne par ligne (1 à 9, et 0 ou . ' +
               'pour une case vide), les blancs et retours à la ligne étant ignorés.')
         } else if (this.editing) {
@@ -1304,8 +1330,12 @@ export class SudokuController extends WController {
   // ------------------------------------------------------------------ état, session
 
   #state () {
-    this.emit('sudokuState', {mode: this.mode, undoable: (this.editing ? this.draftHistory : this.history).length > 1,
-      saved: this.saved !== '', generating: this.generating})
+    this.emit('sudokuState', {
+      mode: this.mode,
+      undoable: (this.editing ? this.draftHistory : this.history).length > 1,
+      saved: this.saved !== '',
+      generating: this.generating
+    })
   }
 
   // l'item lu par l'en-tête : il cache « Modifier l'énoncé » pour une grille générée
@@ -1328,8 +1358,13 @@ export class SudokuController extends WController {
       this.history = Array.isArray(saved.history) && saved.history.length > 0 ? saved.history : [JSON.stringify(board.serialize())]
       const count = n => Number.isInteger(n) && n >= 0 ? n : 0
       const stats = saved.stats ?? {}
-      this.stats = {hints: count(stats.hints), checks: count(stats.checks), autoNotes: count(stats.autoNotes), assists: count(stats.assists),
-        ended: stats.ended === true}
+      this.stats = {
+        hints: count(stats.hints),
+        checks: count(stats.checks),
+        autoNotes: count(stats.autoNotes),
+        assists: count(stats.assists),
+        ended: stats.ended === true
+      }
       this.stopwatch.reset(saved.elapsed)
       if (saved.running === true && !this.stats.ended) { this.stopwatch.start() }
       const draft = new SudokuBoard()
@@ -1805,7 +1840,9 @@ export class GameSudoku extends WComponent {
       el.innerHTML = `<span class="sdk-value">${value}</span>`
     } else {
       const notes = board.notesOf(cell)
-      el.innerHTML = notes.length === 0 ? '' : `<div class="sdk-notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
+      el.innerHTML = notes.length === 0
+        ? ''
+        : `<div class="sdk-notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
         `<span data-note="${d}">${notes.includes(d) ? d : ''}</span>`).join('')}</div>`
     }
     el.toggleAttribute('given', board.isGiven(cell))

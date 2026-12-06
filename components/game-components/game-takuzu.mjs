@@ -9,7 +9,6 @@ import '/components/view-components/view-shared.mjs'
 // 3. les textes de l'aide ;
 // 4. la vue (<game-takuzu>, <game-takuzu-size>).
 
-
 // ////////////////////////////////////////////
 // Le modèle de la grille
 // ////////////////////////////////////////////
@@ -548,8 +547,10 @@ export class TakuzuGame extends WController {
       return false
     }
     if (!draft.solvable()) {
-      this.emit('takuzuMessage', {message: 'Attention : les règles ne suffisent pas à résoudre cet énoncé. Il est peut-être ' +
-        'mal recopié, ou il demande de faire des hypothèses.'})
+      this.emit('takuzuMessage', {
+        message: 'Attention : les règles ne suffisent pas à résoudre cet énoncé. Il est peut-être ' +
+        'mal recopié, ou il demande de faire des hypothèses.'
+      })
     }
     const statement = draft.serialize()
     this.#abandon()

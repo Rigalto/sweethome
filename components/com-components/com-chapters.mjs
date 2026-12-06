@@ -125,8 +125,14 @@ export const chapterFile = (chapter, options = {}) => {
   if (!files.has(chapter)) {
     accounts.set(chapter, options.account ?? googleAccount)
     files.set(chapter, new DriveText({
-      account: googleAccount, path: CHAPTERS_PATH, file: `${chapter}.md`, merge: mergeChapter,
-      database: LOCAL_DATABASE, name: `chapitres/${chapter}`, source: `chapitre ${chapter}`, ...options
+      account: googleAccount,
+      path: CHAPTERS_PATH,
+      file: `${chapter}.md`,
+      merge: mergeChapter,
+      database: LOCAL_DATABASE,
+      name: `chapitres/${chapter}`,
+      source: `chapitre ${chapter}`,
+      ...options
     }))
   }
   return files.get(chapter)

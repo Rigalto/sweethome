@@ -413,8 +413,11 @@ export class GpuConwayEngine {
     const configured = configureCanvas(canvas, device)
     if (configured === null) { throw new Error('WebGPU : pas de contexte pour le canvas') }
     this.context = configured.context
-    const pipeline = (code, label) => device.createComputePipeline({label, layout: 'auto',
-      compute: {module: device.createShaderModule({label, code}), entryPoint: 'main'}})
+    const pipeline = (code, label) => device.createComputePipeline({
+      label,
+      layout: 'auto',
+      compute: {module: device.createShaderModule({label, code}), entryPoint: 'main'}
+    })
     this.computePipeline = pipeline(COMPUTE_SHADER, 'Conway : génération')
     this.editPipeline = pipeline(EDIT_SHADER, 'Conway : modifications')
     this.countPipeline = pipeline(COUNT_SHADER, 'Conway : population')
@@ -422,12 +425,18 @@ export class GpuConwayEngine {
     this.renderPipeline = device.createRenderPipeline({
       label: 'Conway : dessin',
       layout: 'auto',
-      vertex: {module: renderModule, entryPoint: 'vertexMain',
-        buffers: [{arrayStride: 8, attributes: [{format: 'float32x2', offset: 0, shaderLocation: 0}]}]},
+      vertex: {
+        module: renderModule,
+        entryPoint: 'vertexMain',
+        buffers: [{arrayStride: 8, attributes: [{format: 'float32x2', offset: 0, shaderLocation: 0}]}]
+      },
       fragment: {module: renderModule, entryPoint: 'fragmentMain', targets: [{format: configured.format}]}
     })
-    this.vertices = gpuBuffer(device, {label: 'Conway : carré', usage: ['vertex'],
-      data: new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])})
+    this.vertices = gpuBuffer(device, {
+      label: 'Conway : carré',
+      usage: ['vertex'],
+      data: new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])
+    })
     this.uniform = gpuBuffer(device, {label: 'Conway : grille', usage: ['uniform', 'copy-dst'], size: 16})
     this.counter = gpuBuffer(device, {label: 'Conway : compteur', usage: ['storage', 'copy-src', 'copy-dst'], size: 4})
     this.counterRead = gpuBuffer(device, {label: 'Conway : compteur lu', usage: ['map-read', 'copy-dst'], size: 4})
@@ -439,8 +448,10 @@ export class GpuConwayEngine {
   }
 
   #bind (pipeline, buffers) {
-    return this.device.createBindGroup({layout: pipeline.getBindGroupLayout(0),
-      entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))})
+    return this.device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))
+    })
   }
 
   // les tampons et les groupes d'une taille
@@ -501,8 +512,14 @@ export class GpuConwayEngine {
   draw () {
     const encoder = this.device.createCommandEncoder()
     const [r, g, b] = DEAD.map(v => v / 255)
-    const pass = encoder.beginRenderPass({colorAttachments: [{view: this.context.getCurrentTexture().createView(),
-      loadOp: 'clear', clearValue: {r, g, b, a: 1}, storeOp: 'store'}]})
+    const pass = encoder.beginRenderPass({
+      colorAttachments: [{
+        view: this.context.getCurrentTexture().createView(),
+        loadOp: 'clear',
+        clearValue: {r, g, b, a: 1},
+        storeOp: 'store'
+      }]
+    })
     pass.setPipeline(this.renderPipeline)
     pass.setVertexBuffer(0, this.vertices)
     pass.setBindGroup(0, this.renderGroups[this.current])
@@ -1067,7 +1084,8 @@ export class SimuConwayPanel extends WComponent {
     f.grid.textContent = width === 0 ? '—' : `${height} × ${width}`
     f.engine.textContent = engine === null ? '—' : engine === 'gpu' ? 'carte graphique' : 'processeur'
     const note = engine === 'cpu' && gpuError !== null && displayMode !== 'phone'
-      ? `Carte graphique non utilisée : ${GPU_REASONS[gpuError] ?? gpuError}.` : ''
+      ? `Carte graphique non utilisée : ${GPU_REASONS[gpuError] ?? gpuError}.`
+      : ''
     this.elEngineNote.textContent = note
     this.elEngineNote.hidden = note === ''
     if (engine !== null) { this.#sizes(engine) }

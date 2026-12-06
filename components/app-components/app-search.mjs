@@ -375,7 +375,8 @@ export class AppSearchPanel extends WComponent {
     const rows = sortLines(lines, sort).map(line => `<tr data-path="${escapeHtml(line.path)}" data-close>` +
       columns.map(column => `<td>${escapeHtml(line[column.key])}</td>`).join('') + '</tr>').join('')
     const count = lines.length === 0 ? empty : `${lines.length} résultat${lines.length > 1 ? 's' : ''}`
-    return `<section><h3>${escapeHtml(title)} — ${escapeHtml(count)}</h3>` + (lines.length === 0 ? ''
+    return `<section><h3>${escapeHtml(title)} — ${escapeHtml(count)}</h3>` + (lines.length === 0
+      ? ''
       : `<table class="rc-table rc-table-grid rc-table-striped rc-table-select"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`) + '</section>'
   }
 

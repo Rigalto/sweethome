@@ -34,12 +34,12 @@ const CREATURES_MAX_CELLS_HEIGHT = CREATURES_MAX_HEIGHT / CREATURES_CELLS_SIZE
 const CREATURES_MAX_CELLS = CREATURES_MAX_CELLS_WIDTH * CREATURES_MAX_CELLS_HEIGHT // 9375
 const CREATURES_MAX_TERREAU = 10 // strictement inférieur à 256
 const CREATURES_MAX_HUMUS = 10 // strictement inférieur à 256
-const CREATURES_MAX_PHEROMONE = 100 // strictement inférieur à 256
-const CREATURES_DELETE_PHEROMONE = 8 // inférieur à CREATURES_MAX_PHEROMONE
+// const CREATURES_MAX_PHEROMONE = 100 // strictement inférieur à 256
+// const CREATURES_DELETE_PHEROMONE = 8 // inférieur à CREATURES_MAX_PHEROMONE
 
 const CREATURES_ALIVE_EMPTY = 0x0
 const CREATURES_ALIVE_ALIVE = 0x1
-const CREATURES_ALIVE_DEAD = 0x2
+// const CREATURES_ALIVE_DEAD = 0x2
 
 const CREATURES_FOOD_SUN = 0x1
 const CREATURES_FOOD_TERREAU = 0x2
@@ -55,8 +55,8 @@ const CREATURES_TYPE_DETRI = 0x8
 const CREATURES_TYPE_HERBI = 0x10
 const CREATURES_TYPE_CARNI = 0x20
 
-const CREATURES_GENOME_MAX_NEURONS = 6
-const CREATURES_GENOME_MAX_LINKS = 40
+// const CREATURES_GENOME_MAX_NEURONS = 6
+// const CREATURES_GENOME_MAX_LINKS = 40
 
 // ///////////
 // COULEURS //
@@ -98,11 +98,9 @@ const CREATURES_OFFSET_XXX = 0
 const CREATURES_OFFSET_YYY = CREATURES_OFFSET_XXX + 1
 const CREATURES_STRUCT_GENOME = CREATURES_OFFSET_YYY + 1
 
-let CreaturesFPS = 0
 const creaturesTimeDraw = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 // https://dev.to/n8python/attempting-and-sort-of-succeeding-to-implement-neat-in-javascript-2ea6
-
 
 const CREATURES_INFO_OPTIONS = [{
   item: 'Créatures',
@@ -171,7 +169,6 @@ const CREATURES_GROUND_OPTIONS = [{
   item: 'Saturé (80-70)',
   value: '80-70'
 }]
-
 
 // ////////////////////////////////////////////
 // 2. Le génome, les données, le GPU, l'affichage
@@ -274,7 +271,7 @@ class GameCreaturesGenome {
     this.height = 512
   }
 }
-const gameCreaturesGenome = new GameCreaturesGenome()
+export const gameCreaturesGenome = new GameCreaturesGenome()
 
 // Component : GameCreaturesData
 // /////////////////////////////
@@ -1165,7 +1162,7 @@ class GameCreaturesGpuRenderCreature {
 
   // Write commands to send to the GPU (render creatures)
   async encodeCreaturesCommands () {
-    if (this.gpuDevice === null) { return }
+    // if (this.gpuDevice === null) { }
   }
 
   // Write commands to send to the GPU (render humus)
@@ -1610,7 +1607,6 @@ const CREATURES_SHAPE_CPU = [
     -0.25, 0, 0.25, 0, 0, -0.432,
     -0.25, -0.432, 0.25, -0.432, 0, -0.864]
 ]
-
 
 class GameCreaturesDrawer extends WController {
   constructor () {

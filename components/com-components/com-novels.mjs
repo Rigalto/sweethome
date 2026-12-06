@@ -60,8 +60,10 @@ export const levelOf = (brick, context) => NOVEL_LEVELS[brick] === undefined ? u
  * @param {{novel: string, tome: string, chapter: string}} current - Les niveaux courants.
  * @returns {{novel: string, tome: string, chapter: string}}
  */
-export const levelContext = (brick, id, current) => brick === 'nov' ? {novel: id, tome: '', chapter: ''}
-  : brick === 'tom' ? {novel: current.novel, tome: id, chapter: ''}
+export const levelContext = (brick, id, current) => brick === 'nov'
+  ? {novel: id, tome: '', chapter: ''}
+  : brick === 'tom'
+    ? {novel: current.novel, tome: id, chapter: ''}
     : {novel: current.novel, tome: current.tome, chapter: id}
 
 /** Les fiches rattachées à un roman (champ `novel`). */
@@ -135,8 +137,12 @@ export const cardContext = (brick, card, {tomes, chapters}, current) => {
  * @param {string} brick - La brique.
  * @returns {string[]}
  */
-export const contextScopes = brick => ({nov: ['rom-tom', 'rom-chp', 'rom-scn'], tom: ['rom-chp', 'rom-scn'], chp: ['rom-tom', 'rom-scn'],
-  scn: ['rom-tom', 'rom-chp']})[brick] ?? []
+export const contextScopes = brick => ({
+  nov: ['rom-tom', 'rom-chp', 'rom-scn'],
+  tom: ['rom-chp', 'rom-scn'],
+  chp: ['rom-tom', 'rom-scn'],
+  scn: ['rom-tom', 'rom-chp']
+})[brick] ?? []
 
 /**
  * Les fiches d'une liste des Livres pour le roman courant (voir le module).

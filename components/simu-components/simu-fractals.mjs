@@ -1309,7 +1309,7 @@ export class SimuFractalsBoard extends WComponent {
     this.fresh = true
     const job = simuFractalsController.job
     if (job?.mode === 'raster') {
-      const {width, height} = this.canvas
+      const {width} = this.canvas
       const p = this.preview
       if (p.width !== this.elCanvas.width || p.height !== this.elCanvas.height) {
         p.width = this.elCanvas.width
@@ -1682,7 +1682,8 @@ export class SimuFractalsPanel extends WComponent {
     f.time.textContent = `${formatNumber(Math.round(s.time), {locale: 'fr-FR', decimals: 0})} ms`
     const warning = s.precision
       ? 'Limite de précision atteinte : au-delà de ce zoom, les pixels ne se distinguent plus (nombres en double précision).'
-      : s.truncated ? 'Chaîne trop longue : tronquée à 2 millions de caractères (baisser l\'ordre).'
+      : s.truncated
+        ? 'Chaîne trop longue : tronquée à 2 millions de caractères (baisser l\'ordre).'
         : s.diverged ? 'Le point part à l\'infini : avec ces paramètres, il n\'y a pas d\'attracteur.' : ''
     this.elWarning.hidden = warning === ''
     this.elWarning.textContent = warning

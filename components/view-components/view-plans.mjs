@@ -285,7 +285,8 @@ class ViewPlansPlantation extends WComponent {
     const balconies = BALCONIES.filter(({name}) => this.items[plansItem(name)] !== 'no' ||
       (mark !== undefined && fold(String(mark.place ?? '').trim()) === fold(name)))
     const missing = this.marked !== '' && mark === undefined
-      ? `<div class="vpp-message">Aucune plantation n'a l'étiquette « ${escapeHtml(this.marked)} ».</div>` : ''
+      ? `<div class="vpp-message">Aucune plantation n'a l'étiquette « ${escapeHtml(this.marked)} ».</div>`
+      : ''
     this.elPlan.innerHTML = missing + (balconies.length === 0
       ? '<div class="vpp-message">Aucun balcon montré (filtre du bandeau).</div>'
       : plantationSvg(table.rows, {balconies, grid, marked: mark === undefined ? '' : this.marked}))
@@ -441,7 +442,8 @@ export const devicesSvg = (rows, {texts = ['label'], hidden = []} = {}) => {
     const {x, y} = coord
     const lines = texts.map(name => String(row[name] ?? '').trim()).filter(text => text !== '')
     const tip = [row.label, row.title].map(text => String(text ?? '').trim()).filter(text => text !== '').join(' — ')
-    const text = lines.length === 0 ? ''
+    const text = lines.length === 0
+      ? ''
       : `<text x="${x + 13}" y="${y + 6}">${lines.map((line, index) => `<tspan x="${x + 13}"${index === 0 ? '' : ' dy="1.15em"'}>${escapeHtml(line)}</tspan>`).join('')}</text>`
     return [`<g class="vpb-device" data-id="${escapeHtml(row.id)}"><title>${escapeHtml(tip)}</title><circle cx="${x}" cy="${y}" r="9"/>${text}</g>`]
   })

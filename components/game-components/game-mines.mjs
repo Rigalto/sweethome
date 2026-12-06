@@ -233,8 +233,15 @@ export class MinesGrid {
    */
   serialize () {
     const list = array => array.reduce((indices, value, index) => value === 1 ? [...indices, index] : indices, [])
-    return {width: this.width, height: this.height, bombs: this.bombs, mines: list(this.mines),
-      revealed: list(this.revealed), flagged: list(this.flagged), exploded: this.exploded}
+    return {
+      width: this.width,
+      height: this.height,
+      bombs: this.bombs,
+      mines: list(this.mines),
+      revealed: list(this.revealed),
+      flagged: list(this.flagged),
+      exploded: this.exploded
+    }
   }
 
   /**
@@ -294,8 +301,12 @@ export const minesMaxBombs = (width, height) => Math.floor(width * height / 3)
  * @param {string} device - `pc` ou `phone`.
  * @returns {{level: string, width: string, height: string, bombs: string}} Les noms des items.
  */
-export const minesItems = device => ({level: `game-mines-${device}-level`, width: `game-mines-${device}-width`,
-  height: `game-mines-${device}-height`, bombs: `game-mines-${device}-bombs`})
+export const minesItems = device => ({
+  level: `game-mines-${device}-level`,
+  width: `game-mines-${device}-width`,
+  height: `game-mines-${device}-height`,
+  bombs: `game-mines-${device}-bombs`
+})
 
 /**
  * Les réglages d'une partie, corrigés : un niveau connu (par défaut, débutant) ; pour un niveau tout fait, sa taille
@@ -767,7 +778,8 @@ export class GameMines extends WComponent {
     const grid = minesController.grid
     const {level} = minesController.settings
     // le titre : le niveau, la taille et les bombes (sur téléphone, sans le nom du jeu ni les bombes : la place manque)
-    this.elTitle.setAttribute('label', displayMode === 'phone' ? `${MINES_LEVEL_LABELS[level]}, ${grid.width} × ${grid.height}`
+    this.elTitle.setAttribute('label', displayMode === 'phone'
+      ? `${MINES_LEVEL_LABELS[level]}, ${grid.width} × ${grid.height}`
       : `Démineur · ${MINES_LEVEL_LABELS[level]}, ${grid.width} × ${grid.height}, ${grid.bombs} bombes`)
     this.element.style.setProperty('--mn-width', grid.width)
     this.element.style.setProperty('--mn-height', grid.height)

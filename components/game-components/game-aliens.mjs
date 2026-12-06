@@ -1,6 +1,5 @@
 import {WComponent, WController, css, displayMode, keyboard, markdownToHtml} from 'ricochet/ricochet.mjs'
-import {random, formatNumber, circlesOverlap, localDateTime, setupCanvas, canvasPoint, loadImages, drawImageCentered,
-  SoundBank} from 'ricochet/ricochet-utils.mjs'
+import {random, formatNumber, circlesOverlap, localDateTime, setupCanvas, canvasPoint, loadImages, drawImageCentered, SoundBank} from 'ricochet/ricochet-utils.mjs'
 import '/components/view-components/view-shared.mjs'
 
 // Aliens, en quatre parties :

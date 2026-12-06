@@ -290,9 +290,12 @@ export const dayBars = (days, today) => Array.from({length: 30}, (_, index) => {
   const day = addDays(today, index - 29)
   const value = days.get(day) ?? 0
   const weekday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7
-  return {value, label: weekday === 0 ? String(Number(day.slice(8, 10))) : '',
+  return {
+    value,
+    label: weekday === 0 ? String(Number(day.slice(8, 10))) : '',
     title: `${WEEKDAYS[weekday]} ${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)} : ${value}`,
-    ...(day.endsWith('-01') ? {mark: MONTHS[Number(day.slice(5, 7)) - 1]} : {})}
+    ...(day.endsWith('-01') ? {mark: MONTHS[Number(day.slice(5, 7)) - 1]} : {})
+  }
 })
 
 /**
@@ -369,8 +372,17 @@ const indicatorSheets = new Map() // univers → {days, weeks} : les deux onglet
 
 const sheetsOf = univers => {
   if (!indicatorSheets.has(univers)) {
-    const sheet = (tab, columns) => new DriveSheet({account: googleAccount, path: ['SweetHome', 'data', univers, 'tsk'], file: 'indicateur', tab, columns,
-      key: columns[0], name: `indicateur/${univers}/${tab}`, database: LOCAL_DATABASE, source: `indicateur des tâches ${tab}`})
+    const sheet = (tab, columns) => new DriveSheet({
+      account: googleAccount,
+      path: ['SweetHome', 'data', univers, 'tsk'],
+      file: 'indicateur',
+      tab,
+      columns,
+      key: columns[0],
+      name: `indicateur/${univers}/${tab}`,
+      database: LOCAL_DATABASE,
+      source: `indicateur des tâches ${tab}`
+    })
     indicatorSheets.set(univers, {days: sheet('jours', ['Date', 'Nombre']), weeks: sheet('semaines', ['Lundi', 'Total'])})
   }
   return indicatorSheets.get(univers)
@@ -696,8 +708,14 @@ class ViewTasks extends WComponent {
     if (editing === null) { return }
     if (value === 'delete' && editing.id !== undefined) {
       const task = (store.tasks.get(editing.list) ?? []).find(t => t.id === editing.id)
-      showConfirm({title: 'Supprimer la tâche', message: `« ${task?.title ?? ''} » sera supprimée de Google Tasks, avec ses sous-tâches.`,
-        ok: 'Supprimer', cancel: 'Annuler', event: 'tasksDeleteConfirmed', param: editing})
+      showConfirm({
+        title: 'Supprimer la tâche',
+        message: `« ${task?.title ?? ''} » sera supprimée de Google Tasks, avec ses sous-tâches.`,
+        ok: 'Supprimer',
+        cancel: 'Annuler',
+        event: 'tasksDeleteConfirmed',
+        param: editing
+      })
       return
     }
     this.editing = null

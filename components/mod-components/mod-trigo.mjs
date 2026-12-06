@@ -40,12 +40,48 @@ const ITEMS = {
   xo: 'modtrigo-xo',
   yo: 'modtrigo-yo'
 }
-const DEFAULTS = {topic: 'lin', deltax: '1', deltay: '1', radius: '2', radius2: '2', rotation: '1', sense: 'yes', slope: 'plus',
-  square: 'square', arcMode: 'cut', xa: '4', ya: '20', xb: '12', yb: '4', xc: '20', yc: '20', path: 'M2 2h20v20h-20z', width: '2',
-  intMode: 'll', x1: '4', y1: '6', x2: '20', y2: '18', x3: '4', y3: '20', x4: '20', y4: '4', xo: '12', yo: '12'}
+const DEFAULTS = {
+  topic: 'lin',
+  deltax: '1',
+  deltay: '1',
+  radius: '2',
+  radius2: '2',
+  rotation: '1',
+  sense: 'yes',
+  slope: 'plus',
+  square: 'square',
+  arcMode: 'cut',
+  xa: '4',
+  ya: '20',
+  xb: '12',
+  yb: '4',
+  xc: '20',
+  yc: '20',
+  path: 'M2 2h20v20h-20z',
+  width: '2',
+  intMode: 'll',
+  x1: '4',
+  y1: '6',
+  x2: '20',
+  y2: '18',
+  x3: '4',
+  y3: '20',
+  x4: '20',
+  y4: '4',
+  xo: '12',
+  yo: '12'
+}
 
-const TOPICS = {lin: 'Trait oblique', rct: 'Rectangle', qrt: 'Quart de cercle', arc: 'Arc de cercle', sig: 'Sigmoïde', cor: 'Coin arrondi', hol: 'Creusement',
-  int: 'Intersection'}
+const TOPICS = {
+  lin: 'Trait oblique',
+  rct: 'Rectangle',
+  qrt: 'Quart de cercle',
+  arc: 'Arc de cercle',
+  sig: 'Sigmoïde',
+  cor: 'Coin arrondi',
+  hol: 'Creusement',
+  int: 'Intersection'
+}
 const POINTS = ['a', 'b', 'c'] // les trois points du coin arrondi
 // les points de l'intersection : leur ligne, ses items x et y, et quand elle est montrée
 const INT_POINTS = [
@@ -338,7 +374,8 @@ const SHAPES = {
     // les droites (dans le repère), le cercle ; les points donnés, petits ; les points d'intersection, en rouge
     const drawn = [clipLine(...line1), circle ? null : clipLine(...other)].filter(Boolean).join('')
     const shape = circle && other[2] > 0 ? dot({x: other[0], y: other[1]}, other[2]) : ''
-    const given = (circle ? [[line1[0], line1[1]], [line1[2], line1[3]], [other[0], other[1]]]
+    const given = (circle
+      ? [[line1[0], line1[1]], [line1[2], line1[3]], [other[0], other[1]]]
       : [[line1[0], line1[1]], [line1[2], line1[3]], [other[0], other[1]], [other[2], other[3]]]).map(([x, y]) => dot({x, y}, 0.5)).join('')
     if (result.error !== undefined) { return {line: given, contour: drawn + shape || null, error: result.error} }
     const {points} = result

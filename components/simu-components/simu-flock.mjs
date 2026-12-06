@@ -117,7 +117,7 @@ export class Flock {
    * @param {object} s - Les réglages (`flockSettings`).
    */
   step (s) {
-    const {set, area, acceleration} = this
+    const {set, area} = this
     const weights = [s.alignment, s.cohesion, s.separation]
     const radii = [s.alignmentRadius, s.cohesionRadius, s.separationRadius].filter((r, k) => weights[k] > 0)
     const grid = area.neighbours(set, Math.max(5, ...radii))

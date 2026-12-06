@@ -311,8 +311,15 @@ export class BreakoutGame {
     for (const pill of gamePills) {
       sum += pill.prob
       if (dice < sum) {
-        this.pills.push({x: brick.x + brick.width / 2, y: brick.y + brick.height, vy: pill.dy, width: BR.pillWidth, height: BR.pillHeight,
-          color: pill.color, bonus: pill.bonus})
+        this.pills.push({
+          x: brick.x + brick.width / 2,
+          y: brick.y + brick.height,
+          vy: pill.dy,
+          width: BR.pillWidth,
+          height: BR.pillHeight,
+          color: pill.color,
+          bonus: pill.bonus
+        })
         return
       }
     }
@@ -527,8 +534,17 @@ const PILL_HELP = {
   ball: 'une balle de plus',
   wall: 'un mur en bas renvoie la balle trois fois'
 }
-const PILL_NAMES = {magenta: 'Magenta', red: 'Rouge', blue: 'Bleue', cyan: 'Cyan', green: 'Verte', lime: 'Vert clair', yellow: 'Jaune', orange: 'Orange',
-  silver: 'Argent'}
+const PILL_NAMES = {
+  magenta: 'Magenta',
+  red: 'Rouge',
+  blue: 'Bleue',
+  cyan: 'Cyan',
+  green: 'Verte',
+  lime: 'Vert clair',
+  yellow: 'Jaune',
+  orange: 'Orange',
+  silver: 'Argent'
+}
 
 const helpText = () => `
 ### Le but

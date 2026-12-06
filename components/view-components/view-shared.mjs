@@ -324,11 +324,15 @@ export class ViewCardFilters extends WComponent {
       this.innerHTML(/* html */ `
         ${choiceFields(this.fields).map(f => `<label>Filtre sur ${escapeHtml(f.label)}</label>
           <rc-select name="${this.ITEMS.filter(f.name)}" none="Tous" label="${escapeHtml(f.label)}"></rc-select>`).join('')}
-        ${dates ? `<label>Filtre sur date (début, fin ; - : aujourd'hui, + : date du calendrier)</label>
+        ${dates
+? `<label>Filtre sur date (début, fin ; - : aujourd'hui, + : date du calendrier)</label>
           <div class="vcf-dates"><view-date-input name="${this.ITEMS.begin}" label="Date de début" placeholder="JJ/MM/AAAA"></view-date-input>
-          <view-date-input name="${this.ITEMS.end}" label="Date de fin" placeholder="JJ/MM/AAAA"></view-date-input></div>` : ''}
-        ${texts.length > 0 ? `<label>Filtre sur texte (${escapeHtml(texts.join(', '))})</label>
-          <rc-input name="${this.ITEMS.text}" placeholder="Texte cherché (! au début : exclut)" label="Filtre sur texte"></rc-input>` : ''}
+          <view-date-input name="${this.ITEMS.end}" label="Date de fin" placeholder="JJ/MM/AAAA"></view-date-input></div>`
+: ''}
+        ${texts.length > 0
+? `<label>Filtre sur texte (${escapeHtml(texts.join(', '))})</label>
+          <rc-input name="${this.ITEMS.text}" placeholder="Texte cherché (! au début : exclut)" label="Filtre sur texte"></rc-input>`
+: ''}
         <div class="vcf-buttons">
           <rc-text-button data-event="${this.ev}FiltersApply" data-close>Appliquer</rc-text-button>
           <rc-text-button data-event="cardsFiltersReset">Supprimer le filtrage</rc-text-button>

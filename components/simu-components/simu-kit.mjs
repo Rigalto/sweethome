@@ -350,8 +350,14 @@ export class GpuDiscs {
       label: 'Disques',
       layout: 'auto',
       vertex: {module, entryPoint: 'vertexMain', buffers: [{arrayStride: 8, attributes: [{format: 'float32x2', offset: 0, shaderLocation: 0}]}]},
-      fragment: {module, entryPoint: 'fragmentMain', targets: [{format,
-        blend: {color: {srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha'}, alpha: {srcFactor: 'one', dstFactor: 'one-minus-src-alpha'}}}]}
+      fragment: {
+        module,
+        entryPoint: 'fragmentMain',
+        targets: [{
+          format,
+          blend: {color: {srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha'}, alpha: {srcFactor: 'one', dstFactor: 'one-minus-src-alpha'}}
+        }]
+      }
     })
     this.corners = gpuBuffer(device, {label: 'Disques : carré', usage: ['vertex'], data: new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])})
     this.view = gpuBuffer(device, {label: 'Disques : vue', usage: ['uniform', 'copy-dst'], size: 144})
@@ -385,8 +391,14 @@ export class GpuDiscs {
   draw (pass, particles, kinds, count) {
     let group = this.groups.get(particles)
     if (group === undefined || group.kinds !== kinds) {
-      group = {kinds, bind: this.device.createBindGroup({layout: this.pipeline.getBindGroupLayout(0), entries: [
-        {binding: 0, resource: {buffer: this.view}}, {binding: 1, resource: {buffer: particles}}, {binding: 2, resource: {buffer: kinds}}]})}
+      group = {
+        kinds,
+        bind: this.device.createBindGroup({
+          layout: this.pipeline.getBindGroupLayout(0),
+          entries: [
+            {binding: 0, resource: {buffer: this.view}}, {binding: 1, resource: {buffer: particles}}, {binding: 2, resource: {buffer: kinds}}]
+        })
+      }
       this.groups.set(particles, group)
     }
     pass.setPipeline(this.pipeline)

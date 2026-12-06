@@ -513,8 +513,11 @@ export class GpuParticlesEngine {
     if (configured === null) { throw new Error('WebGPU : pas de contexte pour le canvas') }
     this.context = configured.context
     this.discs = new GpuDiscs(device, configured.format)
-    const pipeline = (code, label) => device.createComputePipeline({label, layout: 'auto',
-      compute: {module: device.createShaderModule({label, code}), entryPoint: 'main'}})
+    const pipeline = (code, label) => device.createComputePipeline({
+      label,
+      layout: 'auto',
+      compute: {module: device.createShaderModule({label, code}), entryPoint: 'main'}
+    })
     this.movePipeline = pipeline(MOVE_SHADER, 'Particules : forces et mouvement')
     this.collidePipeline = pipeline(COLLIDE_SHADER, 'Particules : chevauchements')
     this.overlapPipeline = pipeline(OVERLAP_SHADER, 'Particules : mesure')
@@ -529,8 +532,10 @@ export class GpuParticlesEngine {
   }
 
   #bind (pipeline, buffers) {
-    return this.device.createBindGroup({layout: pipeline.getBindGroupLayout(0),
-      entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))})
+    return this.device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))
+    })
   }
 
   #destroyBuffers () {
@@ -613,8 +618,14 @@ export class GpuParticlesEngine {
     if (this.buffers === null) { return }
     const n = Number.parseInt(BACKGROUND.slice(1), 16)
     const encoder = this.device.createCommandEncoder()
-    const pass = encoder.beginRenderPass({colorAttachments: [{view: this.context.getCurrentTexture().createView(), loadOp: 'clear',
-      clearValue: {r: (n >> 16 & 255) / 255, g: (n >> 8 & 255) / 255, b: (n & 255) / 255, a: 1}, storeOp: 'store'}]})
+    const pass = encoder.beginRenderPass({
+      colorAttachments: [{
+        view: this.context.getCurrentTexture().createView(),
+        loadOp: 'clear',
+        clearValue: {r: (n >> 16 & 255) / 255, g: (n >> 8 & 255) / 255, b: (n & 255) / 255, a: 1},
+        storeOp: 'store'
+      }]
+    })
     this.discs.draw(pass, this.buffers.posA, this.buffers.kinds, this.life.set.count)
     pass.end()
     this.device.queue.submit([encoder.finish()])
@@ -1277,7 +1288,7 @@ export class SimuParticlesPanel extends WComponent {
     this.elPlay.hidden = playing
     this.elPause.hidden = !playing
     const f = this.fields
-    f.count.textContent = formatNumber(count, {locale: 'fr-FR', decimals: 0}) + (count >= max ? ` (maximum pour cette taille)` : '')
+    f.count.textContent = formatNumber(count, {locale: 'fr-FR', decimals: 0}) + (count >= max ? ' (maximum pour cette taille)' : '')
     f.fps.textContent = fps === null || fps === 0 ? '—' : formatNumber(fps, {locale: 'fr-FR', decimals: 0})
     f.iterations.textContent = formatNumber(iterations, {locale: 'fr-FR', decimals: 0})
     f.overlaps.textContent = overlaps === null ? '—' : formatNumber(overlaps, {locale: 'fr-FR', decimals: 0})
@@ -1285,7 +1296,8 @@ export class SimuParticlesPanel extends WComponent {
     f.time.textContent = compute === null ? '—' : `${formatNumber(compute, {locale: 'fr-FR', decimals: 1})} · ${formatNumber(draw, {locale: 'fr-FR', decimals: 1})}`
     f.engine.textContent = engine === null ? '—' : engine === 'gpu' ? 'carte graphique' : 'processeur'
     const note = engine === 'cpu' && gpuError !== null && displayMode !== 'phone'
-      ? `Carte graphique non utilisée : ${GPU_REASONS[gpuError] ?? gpuError}.` : ''
+      ? `Carte graphique non utilisée : ${GPU_REASONS[gpuError] ?? gpuError}.`
+      : ''
     this.elEngineNote.textContent = note
     this.elEngineNote.hidden = note === ''
   }

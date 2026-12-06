@@ -902,7 +902,6 @@ export const sendPlan = async (folder, name, text) => {
   plans.set(`${folder}/${name}`, Promise.resolve(text))
 }
 
-
 /**
  * Si un texte est un identifiant de fiche (univers et brique, puis 10 caractères : `prgnotmw1abc2d4e`).
  * @param {string} id - Le texte.

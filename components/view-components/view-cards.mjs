@@ -4,13 +4,17 @@ import {googleAccount} from 'ricochet/adapters/google.mjs'
 import {convertDate, formatNumber, urlHost} from 'ricochet/ricochet-utils.mjs'
 import {paramText} from '/components/config/com-param-text.mjs'
 import {brickHasLink, universBricksIcon} from '/components/config/com-param-brick.mjs'
-import {LINK_SCOPE, brokenLink, brokenLinks, cardFileRef, cardFiles, cardFolder, cardLayout, citingCards, deleteCard, fileNames, filesCell, recordCardFiles, cardTable, checkCard, copyCard, editableFields, enumValues,
+import {
+  LINK_SCOPE, brokenLink, brokenLinks, cardFileRef, cardFiles, cardFolder, cardLayout, citingCards, deleteCard, fileNames, filesCell, recordCardFiles, cardTable, checkCard, copyCard, editableFields, enumValues,
   fileMarkdown, finishCard, fold, isYes, newCard, listItems, listSort, listedCards,
   cardCaption, cleanIsbn, datedCard, datedLabel, uniqueLabel, linkListRows, linkPickLists, openLibraryBook, realIsbn, refRow, linkRows, linkTargetErrors, linkedCard, listEditableFields, listKind, moveCard, moveUniverses, movedCardId, newLink, openCards,
-  NOVELS, openMoveTables, shownColumns, today} from '/components/com-components/com-cards.mjs'
+  NOVELS, openMoveTables, shownColumns, today
+} from '/components/com-components/com-cards.mjs'
 import {brickFields, cardBricks, cardScopes} from '/components/config/com-param-fields.mjs'
-import {NOVEL_ITEM_LIST, cardContextKnown, contextScopes, currentNovel, followCard, levelContext, levelOf, novelContext, novelDefaults, novelRows, novelScenes, setNovelContext,
-  withTotals} from '/components/com-components/com-novels.mjs'
+import {
+  NOVEL_ITEM_LIST, cardContextKnown, contextScopes, currentNovel, followCard, levelContext, levelOf, novelContext, novelDefaults, novelRows, novelScenes, setNovelContext,
+  withTotals
+} from '/components/com-components/com-novels.mjs'
 import '/components/view-components/view-shared.mjs'
 
 // le nom, dans la session, du dernier univers d'arrivée d'un déplacement de fiche
@@ -29,7 +33,9 @@ const cell = (field, value) => {
     case 'date': {
       const date = convertDate(value ?? '', 'yyyy-MM-dd', 'dd/MM/yyyy')
       // l'icône qui met la date dans la date courante du module Calendrier
-      return date === '' ? '' : `${escapeHtml(date)}<rc-icon icon="calendar" size="18" class="not-printable vc-calendar"` +
+      return date === ''
+        ? ''
+        : `${escapeHtml(date)}<rc-icon icon="calendar" size="18" class="not-printable vc-calendar"` +
         ` data-item="calendar-date" data-value="${escapeHtml(date)}" title="Positionne la date courante du module Calendrier"></rc-icon>`
     }
     case 'checkbox': return isYes(value)
@@ -39,13 +45,15 @@ const cell = (field, value) => {
     case 'textarea': return escapeHtml(markdownToText(value ?? '').replace(/\s+/g, ' ').trim()) // dans la liste : le texte seul, sur une ligne
     case 'isbn': { // l'ISBN, puis l'icône qui ouvre le livre sur Open Library (pas pour un pseudo-ISBN 977)
       const isbn = String(value ?? '').trim()
-      return !realIsbn(isbn) ? escapeHtml(isbn)
+      return !realIsbn(isbn)
+        ? escapeHtml(isbn)
         : `${escapeHtml(isbn)} <a class="not-printable vc-url" href="https://openlibrary.org/isbn/${encodeURIComponent(cleanIsbn(isbn))}" target="_blank"` +
-          ` rel="noopener" title="Voir le livre sur Open Library, dans un autre onglet"><rc-icon icon="globe" size="18"></rc-icon></a>`
+          ' rel="noopener" title="Voir le livre sur Open Library, dans un autre onglet"><rc-icon icon="globe" size="18"></rc-icon></a>'
     }
     case 'geo': { // latitude,longitude, puis l'icône qui montre le lieu dans Google Maps, dans un autre onglet
       const place = String(value ?? '').trim()
-      return place === '' ? ''
+      return place === ''
+        ? ''
         : `${escapeHtml(place)} <a class="not-printable vc-url" href="https://www.google.fr/maps?q=${encodeURIComponent(place.replace(/\s+/g, ''))}"` +
           ' target="_blank" rel="noopener" title="Voir le lieu dans Google Maps, dans un autre onglet"><rc-icon icon="globeeurope" size="18"></rc-icon></a>'
     }
@@ -109,7 +117,8 @@ const refOptions = (field, current = '') => {
   const brick = field.ref.scope.split('-')[1]
   const novel = field.ref.scope.startsWith(`${NOVELS}-`) && ['tom', 'chp'].includes(brick) ? currentNovel().novel : ''
   const rows = cardTable(field.ref.scope).rows
-  const kept = novel === '' ? rows
+  const kept = novel === ''
+    ? rows
     : [...new Set([...novelRows(brick, rows, {novel, tome: '', chapter: ''}, novelTables()), ...rows.filter(row => row.id === current)])]
   return kept.map(row => ({label: (novel === '' ? String(row[field.ref.field] ?? '') : cardCaption(row)) || row.id, value: row.id}))
     .sort((a, b) => fold(a.label).localeCompare(fold(b.label), 'fr', {numeric: true}))
@@ -502,7 +511,7 @@ export class ViewCards extends WComponent {
     const cells = columns.map(field => this.#cell(field, row)).join('')
     if (this.lien) { // ni choix ni ouverture d'une ligne : ses icônes de modification et de suppression
       const param = escapeHtml(JSON.stringify({id: row.id}))
-      const actions = `<td class="vc-link-actions not-printable"><rc-icon icon="pen" size="18" title="Modifier le lien" data-event="linksEdit"` +
+      const actions = '<td class="vc-link-actions not-printable"><rc-icon icon="pen" size="18" title="Modifier le lien" data-event="linksEdit"' +
         ` data-param='${param}'></rc-icon><rc-icon icon="trash" size="18" title="Supprimer le lien" data-event="linksDelete" data-param='${param}'></rc-icon></td>`
       return `<tr data-id="${escapeHtml(row.id)}">${cells}${actions}</tr>`
     }
@@ -517,9 +526,12 @@ export class ViewCards extends WComponent {
     const classes = [field.align === 'center' ? 'vc-center' : field.align === 'right' ? 'vc-right' : '', field.layout.includes('bold') ? 'vc-strong' : '']
       .filter(c => c !== '').join(' ')
     let attributes = ` data-name="${field.name}"${classes === '' ? '' : ` class="${classes}"`}`
-    let content = field.kind === 'coord' ? coordCell(row[field.name], row)
-      : field.kind === 'ref' ? refCell(field, row[field.name])
-        : field.kind === 'map' ? mapCell(field, row[field.name], row.id)
+    let content = field.kind === 'coord'
+      ? coordCell(row[field.name], row)
+      : field.kind === 'ref'
+        ? refCell(field, row[field.name])
+        : field.kind === 'map'
+          ? mapCell(field, row[field.name], row.id)
           : cell(field, row[field.name])
     if (this.lien && field.name === 'card') { content = linkedCell(row.linked) }
     if (this.editable.has(field.name)) {
@@ -832,8 +844,11 @@ export class ViewCards extends WComponent {
     if (row === undefined) { return }
     const card = paramText.cardLowerSingularLong[this.brick] ?? 'fiche'
     if (!googleAccount.connected) {
-      showAlert({title: 'Suppression', message: `Compte Google non connecté : la ${card} ne peut pas être supprimée (son dossier dans ` +
-        'Google Drive part à la corbeille avec elle). Se connecter avec l\'icône en haut à droite.'})
+      showAlert({
+        title: 'Suppression',
+        message: `Compte Google non connecté : la ${card} ne peut pas être supprimée (son dossier dans ` +
+        'Google Drive part à la corbeille avec elle). Se connecter avec l\'icône en haut à droite.'
+      })
       return
     }
     // les autres briques à fiches, pour savoir qui cite la fiche : leurs tables, quelques secondes au plus
@@ -852,7 +867,9 @@ export class ViewCards extends WComponent {
         'Elle sera retirée du tableur dans Google Drive, et son dossier mis à la corbeille de Drive',
         files.length === 0 ? '(récupérable 30 jours).' : `avec ${files.length === 1 ? 'son fichier' : `ses ${files.length} fichiers`} (récupérable 30 jours).`,
         links === 0 ? '' : `${links === 1 ? 'Son lien' : `Ses ${links} liens`} avec d'autres fiches ${links === 1 ? 'sera supprimé' : 'seront supprimés'}.`,
-        citing.length === 0 ? '' : `Attention, ${citing.length === 1 ? 'cette fiche la cite' : 'ces fiches la citent'} : ${names.join(', ')} ; ` +
+        citing.length === 0
+          ? ''
+          : `Attention, ${citing.length === 1 ? 'cette fiche la cite' : 'ces fiches la citent'} : ${names.join(', ')} ; ` +
           'ces liens ne mèneront plus à rien.'
       ].filter(text => text !== '').join(' '),
       ok: 'Supprimer',
@@ -962,22 +979,24 @@ defineImageSources({card: cardFiles.imageSource()})
  * @param {string} id - L'identifiant de la fiche, ou `''`.
  * @returns {string}
  */
-export const cardMarkdown = (text, id) => markdownToHtml(String(text ?? ''), id === '' ? {} : {
-  image: (src, alt, width) => {
-    const ref = cardFileRef(src, id)
-    if (ref === null) { return undefined }
-    if (brokenLink(src, id)) { return `<span class="vc-broken" title="${BROKEN}">${escapeHtml(alt || ref.name)}</span>` }
-    return `<rc-image source="card" ref="${escapeHtml(`${ref.folder}/${ref.name}`)}" alt="${escapeHtml(alt)}"` +
+export const cardMarkdown = (text, id) => markdownToHtml(String(text ?? ''), id === ''
+  ? {}
+  : {
+      image: (src, alt, width) => {
+        const ref = cardFileRef(src, id)
+        if (ref === null) { return undefined }
+        if (brokenLink(src, id)) { return `<span class="vc-broken" title="${BROKEN}">${escapeHtml(alt || ref.name)}</span>` }
+        return `<rc-image source="card" ref="${escapeHtml(`${ref.folder}/${ref.name}`)}" alt="${escapeHtml(alt)}"` +
       `${width === undefined ? '' : ` width="${escapeHtml(width)}"`}></rc-image>`
-  },
-  link: (href, html) => {
-    if (brokenLink(href, id)) { return `<span class="vc-broken" title="${BROKEN}">${html}</span>` }
-    const ref = cardFileRef(href, id)
-    if (ref === null) { return undefined }
-    return `<a class="vc-file" tabindex="0" title="Ouvrir « ${escapeHtml(ref.name)} » dans Google Drive" data-event="cardsFileOpen"` +
+      },
+      link: (href, html) => {
+        if (brokenLink(href, id)) { return `<span class="vc-broken" title="${BROKEN}">${html}</span>` }
+        const ref = cardFileRef(href, id)
+        if (ref === null) { return undefined }
+        return `<a class="vc-file" tabindex="0" title="Ouvrir « ${escapeHtml(ref.name)} » dans Google Drive" data-event="cardsFileOpen"` +
       ` data-param="${escapeHtml(JSON.stringify(ref))}">${html}</a>`
-  }
-})
+      }
+    })
 
 // la fiche liée, dans la liste des liens : l'icône de sa brique et son étiquette, un lien vers elle (survol : son
 // titre) ; inconnue, supprimée, en chargement : le texte seul
@@ -996,7 +1015,9 @@ const cardValue = (field, value, id = '', address = '', label = '', cardId = id)
   switch (field.kind) {
     case 'checkbox': {
       const yes = isYes(value)
-      const edit = address === '' ? '' : ` data-field="${escapeHtml(address)}" data-value="${yes ? 'no' : 'yes'}"` +
+      const edit = address === ''
+        ? ''
+        : ` data-field="${escapeHtml(address)}" data-value="${yes ? 'no' : 'yes'}"` +
         ` title="${escapeHtml(`Un clic : ${yes ? field.labels[1] : field.labels[0]}`)}"`
       return `<rc-icon icon="${yes ? 'checksquare' : 'square'}" size="18" class="not-printable ${yes ? 'vc-yes' : 'vc-no'}"${edit}></rc-icon> ` +
         escapeHtml(yes ? field.labels[0] : field.labels[1])
@@ -1210,7 +1231,7 @@ export class ViewCardsCard extends WComponent {
       this.elCard.innerHTML = `<div class="vcc-message">${escapeHtml(table.error === '' ? message : `${message} : ${table.error}`)}</div>`
       return
     }
-    let card = table.rows.find(row => row.id === this.id)
+    const card = table.rows.find(row => row.id === this.id)
     if (card === undefined) {
       this.elCard.innerHTML = '<div class="vcc-message">Cette fiche n\'existe pas, ou plus.</div>'
       this.buttons.previous.hidden = this.buttons.next.hidden = this.buttons.dup.hidden = this.buttons.edit.hidden = true
@@ -1284,7 +1305,8 @@ export class ViewCardsCard extends WComponent {
     }
     const {headerLeft, headerRight, cells, footer} = cardLayout(this.fields, card)
     const hidden = this.items[TEXTS_ITEM] === 'no'
-    const notice = state === 'chapter' ? 'Lecture du texte de la scène…'
+    const notice = state === 'chapter'
+      ? 'Lecture du texte de la scène…'
       : state.startsWith('chapter:') ? `Le texte de la scène ne peut pas être lu (${state.slice(8)}).` : ''
     const html = cells.map(({field, long}) => {
       if (field === null) { return '<div></div>' }
@@ -1476,7 +1498,7 @@ const editor = field => {
     case 'textarea': return `<rc-textarea rows="12" max-rows="40" ${common}></rc-textarea>`
     case 'isbn': // l'ISBN, et le bouton qui remplit les champs depuis Open Library
       return `<div class="vce-isbn"><rc-input ${common}></rc-input><rc-icon-button icon="download" flat` +
-        ` title="Compléter depuis Open Library (titre, auteur, éditeur, publication)" data-event="cardsEditIsbn"></rc-icon-button></div>`
+        ' title="Compléter depuis Open Library (titre, auteur, éditeur, publication)" data-event="cardsEditIsbn"></rc-icon-button></div>'
     default: return `<rc-input ${common}></rc-input>`
   }
 }
@@ -1764,7 +1786,8 @@ export class ViewCardsEdit extends WComponent {
       this.buttons.save.hidden = true
       return
     }
-    const card = this.action === 'add' ? {...newCard(this.scope, this.fields, today()), ...this.#novelDefaults()}
+    const card = this.action === 'add'
+      ? {...newCard(this.scope, this.fields, today()), ...this.#novelDefaults()}
       : this.action === 'dup' ? copyCard(source, this.scope, undefined, this.fields, today()) : {...source}
     this.card = card
     this.copyFrom = this.action === 'dup' ? source.id : ''
@@ -1797,7 +1820,8 @@ export class ViewCardsEdit extends WComponent {
         if (field.uniq) { // les valeurs des autres fiches, avant la valeur : elle est contrôlée
           element.uniqValues = new Set(table.rows.filter(row => row.id !== card.id).map(row => fold(String(row[field.name] ?? '').trim())).filter(v => v !== ''))
         }
-        element._component.value = field.kind === 'checkbox' ? (isYes(card[field.name]) ? 'yes' : 'no')
+        element._component.value = field.kind === 'checkbox'
+          ? (isYes(card[field.name]) ? 'yes' : 'no')
           : field.kind === 'date' ? toInput(card[field.name]) : (card[field.name] ?? '')
       }
       this.initial = this.#values()
@@ -1840,8 +1864,10 @@ export class ViewCardsEdit extends WComponent {
       const element = this.#field(field)
       if (element?._component === undefined) { continue }
       const value = element._component.value ?? ''
-      values[field.name] = field.kind === 'integer' && value !== '' ? Number(value)
-        : field.kind === 'date' ? fromInput(value)
+      values[field.name] = field.kind === 'integer' && value !== ''
+        ? Number(value)
+        : field.kind === 'date'
+          ? fromInput(value)
           : field.kind === 'isbn' ? cleanIsbn(value) : value // un ISBN : sans tirets ni espaces
     }
     return values
@@ -1986,7 +2012,9 @@ export class ViewCardsEdit extends WComponent {
     const element = this.elCard.querySelector('.vce-files')
     if (element === null || this.card === null) { return }
     const names = fileNames(filesCell(this.known))
-    element.innerHTML = names.length === 0 ? '' : `<span class="vc-label">Fichiers de la fiche :</span>` +
+    element.innerHTML = names.length === 0
+      ? ''
+      : '<span class="vc-label">Fichiers de la fiche :</span>' +
       names.map(name => `<button type="button" class="vce-file" title="Citer « ${escapeHtml(name)} » dans le texte" data-event="cardsEditInsert"` +
         ` data-param="${escapeHtml(JSON.stringify({name}))}">${escapeHtml(name)}</button>`).join('')
   }
@@ -2109,7 +2137,8 @@ export class ViewCardsEdit extends WComponent {
     const card = paramText.cardLowerSingularLong[this.brick] ?? 'fiche'
     showConfirm({
       title: this.action === 'edit' ? 'Modifications non enregistrées' : `Nouvelle ${card} non enregistrée`,
-      message: this.action === 'edit' ? 'Les modifications ne sont pas enregistrées : les abandonner ?'
+      message: this.action === 'edit'
+        ? 'Les modifications ne sont pas enregistrées : les abandonner ?'
         : `La nouvelle ${card} n'est pas enregistrée : l'abandonner ?`,
       ok: 'Abandonner',
       cancel: 'Continuer la saisie',
