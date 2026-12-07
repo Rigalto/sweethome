@@ -3,7 +3,7 @@
 
 import './browser-fakes.mjs'
 import {describe, assert} from '../../ricochet/tests/kernel.mjs'
-import {BALCONIES, BUILDING_PLANS, DEVICE_TEXTS, PLANTATION_DRAWING, deviceNatures, devicesItem, devicesSvg, layerItem, planCoord, plantationSvg, plansItem, potOfLabel} from '/components/view-components/view-plans.mjs'
+import {BALCONIES, BUILDING_PLANS, DEVICE_TEXTS, PLANTATION_DRAWING, deviceNatures, devicesItem, devicesSvg, layerItem, natureKey, planCoord, plantationSvg, plansItem, potOfLabel} from '/components/view-components/view-plans.mjs'
 import {viewActions, viewOfMode, modeOfBrick, universBricksIcon} from '/components/config/com-param-brick.mjs'
 
 const pot = (id, place, shape, center, size, plant = '', more = {}) => ({id, label: `Pot ${id}`, place, shape, center, size, plant, ...more})
@@ -73,14 +73,15 @@ describe('Plans — le plan d\'un logement (fichier SVG)', () => {
   assert('… absentes ou invalides : aucune', planCoord('') === null && planCoord(undefined) === null && planCoord('plan') === null && planCoord('1,2,3') === null && planCoord('-1,2') === null)
   assert('la vue, l\'en-tête et les actions du bandeau', modeOfBrick.plv === 'planinv' && modeOfBrick.pln === 'planinv' && universBricksIcon.pln === 'plan' && viewOfMode.planinv.tag === 'view-plans-building' &&
     viewOfMode.planinv.header === 'view-plans-building-header' &&
-    viewActions.plansBuildingLayers.content === 'view-plans-building-layers' && viewActions.plansUpload.dataEvent === 'plansUpload')
+    viewActions.plansBuildingLayers.content === 'view-plans-building-layers' && viewActions.plansBuildingDevices.content === 'view-plans-building-devices' &&
+    viewActions.plansBuildingDevices.icon === 'device' && viewActions.plansUpload.dataEvent === 'plansUpload')
 })
 
 describe('Plans — les dispositifs sur le plan de la Domotique', () => {
   assert('le plan de la Domotique a ses dispositifs, pas celui de l\'Inventaire', BUILDING_PLANS['hom-pln'].devices === 'hom-dev' && BUILDING_PLANS['inv-plv'].devices === undefined)
   assert('les items : la couche, un texte, les natures cachées ; PC ou téléphone', devicesItem('', false) === 'view-plans-$-pc-devices' &&
     devicesItem('label', true) === 'view-plans-$-phone-devices-label' && devicesItem('hidden', false) === 'view-plans-$-pc-devices-hidden')
-  assert('les textes : l\'étiquette seule par défaut', DEVICE_TEXTS.map(t => `${t.name}:${t.shown}`).join() === 'label:true,title:false,ip:false,mac:false,protocol:false')
+  assert('les textes : l\'étiquette seule par défaut', DEVICE_TEXTS.map(t => `${t.name}:${t.shown}`).join() === 'label:true,title:false,ip:false,mac:false,protocol:false,entities:false')
   const rows = [
     {id: 'homdeva', label: 'N-NAS', title: 'NAS <D-LINK>', ip: '192.168.1.14', nature: 'Stockage', place: '900,620', managed: 'yes'},
     {id: 'homdevb', label: 'P-SAPIN', title: 'Prise du sapin', nature: 'Actionneur', place: '100,200', managed: 'no'},
@@ -97,6 +98,10 @@ describe('Plans — les dispositifs sur le plan de la Domotique', () => {
   assert('plusieurs textes : un par ligne ; un texte vide sauté', more.includes('<tspan x="913">N-NAS</tspan><tspan x="913" dy="1.15em">192.168.1.14</tspan></text>') &&
     more.includes('<tspan x="313">T-SALON</tspan></text>'))
   assert('aucun texte : le point seul', !devicesSvg(rows, {texts: []}).includes('<text'))
-  const masked = devicesSvg(rows, {hidden: ['capteur', '']})
-  assert('les natures cachées (repliées)', !masked.includes('homdevd') && !masked.includes('homdeve') && masked.includes('homdeva'))
+  const zigbee = devicesSvg([{id: 'homdevz', label: 'Z-PRISE', mac: '0x00124b001ca1b846', entities: 'switch.prise  sensor.prise_power', place: '50,60', managed: 'yes'}], {texts: ['label', 'mac', 'entities']})
+  assert('l\'adresse IEEE ; les entités de Home Assistant : une par ligne', zigbee.includes('<tspan x="63" dy="1.15em">0x00124b001ca1b846</tspan>') &&
+    zigbee.includes('<tspan x="63" dy="1.15em">switch.prise</tspan><tspan x="63" dy="1.15em">sensor.prise_power</tspan></text>'))
+  const masked = devicesSvg(rows, {hidden: ['capteur', '-']})
+  assert('les natures cachées (leurs clés ; « - » : sans nature)', !masked.includes('homdevd') && !masked.includes('homdeve') && masked.includes('homdeva'))
+  assert('la clé d\'une nature : repliée ; vide : « - »', natureKey(' Capteur ') === 'capteur' && natureKey('') === '-' && natureKey(undefined) === '-')
 })

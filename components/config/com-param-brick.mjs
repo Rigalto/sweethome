@@ -544,8 +544,10 @@ export const viewActions = {
   cardsFilter: {icon: 'filter', title: 'Filtrer les lignes de la liste', content: 'view-card-filters'},
   // le plan des plantations : les balcons montrés et la grille
   plansLayers: {icon: 'layercheck', title: 'Balcons et grille montrés', content: 'view-plans-layers'},
-  // le plan d'un logement : les couches montrées, l'envoi du fichier SVG dans Google Drive
+  // le plan d'un logement : les couches montrées, les dispositifs (le plan de la Domotique), l'envoi du fichier SVG dans
+  // Google Drive
   plansBuildingLayers: {icon: 'tile', title: 'Couches montrées', content: 'view-plans-building-layers'},
+  plansBuildingDevices: {icon: 'device', title: 'Dispositifs montrés et leurs détails', content: 'view-plans-building-devices'},
   plansUpload: {icon: 'fileupload', title: 'Envoyer le plan (un fichier SVG) dans Google Drive', dataEvent: 'plansUpload'},
   // la brique STL : la rotation, la caméra, le choix de l'objet
   stlRotate: {icon: 'rotate', title: 'Arrêter ou démarrer la rotation de l\'objet', dataEvent: 'stlRotate'},
@@ -833,7 +835,8 @@ export const validationPattern = {
   label: /^.+$/,
   latlon: /^((-?|\+?)?\d+(\.\d+)?)$/,
   lsystemrule: /^[^=]\s*=\s*([^= ]+)$/,
-  mac: /^(|([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2}))$/,
+  // une adresse MAC (6 paires) ou IEEE d'un dispositif Zigbee (8 paires, ou 0x et 16 chiffres comme dans Home Assistant)
+  mac: /^(|([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{2}[:-]){7}[0-9A-Fa-f]{2}|0x[0-9A-Fa-f]{16})$/,
   haEntities: /^(|[a-z0-9_]+\.[a-z0-9_]+( +[a-z0-9_]+\.[a-z0-9_]+)*)$/, // des entités de Home Assistant séparées par des espaces
   map: /^(|[0-9]{1,9},(\s?)[0-9]{1,9})$/,
   // l'étiquette d'une fiche : ni / ni \ ni # ni ? ni % (elle peut aller dans une adresse : #pot/pli/<étiquette>)

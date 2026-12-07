@@ -388,26 +388,36 @@ export const planCoord = text => {
 
 /**
  * Les textes d'un dispositif que la couche Dispositifs peut écrire à côté de son point : le champ de la fiche, son
- * libellé (dans le menu des couches), écrit par défaut ou non.
+ * libellé (dans le menu des couches), écrit par défaut ou non ; `split` : une ligne par mot (les entités de Home
+ * Assistant, séparées par des espaces).
  */
 export const DEVICE_TEXTS = [
   {name: 'label', label: 'Étiquette', shown: true},
   {name: 'title', label: 'Intitulé', shown: false},
   {name: 'ip', label: 'Adresse IP', shown: false},
-  {name: 'mac', label: 'Adresse MAC', shown: false},
-  {name: 'protocol', label: 'Protocole', shown: false}
+  {name: 'mac', label: 'Adresse MAC/IEEE', shown: false},
+  {name: 'protocol', label: 'Protocole', shown: false},
+  {name: 'entities', label: 'Entité Home Assistant', shown: false, split: true}
 ]
 
 /**
- * Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : la
- * couche montrée (`view-plans-$-pc-devices`, cachée tant qu'il n'est pas réglé), un texte écrit
- * (`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées (`view-plans-$-pc-devices-hidden` :
- * les natures repliées, `fold`, séparées par `|`).
- * @param {string} [name] - Un texte (`label`…), `hidden` ; rien : la couche.
+ * Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : un
+ * texte écrit (`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées
+ * (`view-plans-$-pc-devices-hidden` : les clés des natures, `natureKey`, séparées par `|`). Un dispositif est montré si
+ * sa nature n'est pas cachée : toutes cachées, la couche est vide.
+ * @param {string} [name] - Un texte (`label`…), `hidden` ; rien : `view-plans-$-pc-devices` (plus utilisé).
  * @param {boolean} [phone] - Sur téléphone (par défaut : le mode d'affichage de la page).
  * @returns {string} L'item.
  */
 export const devicesItem = (name = '', phone = displayMode === 'phone') => layerItem(name === '' ? 'devices' : `devices-${name}`, phone)
+
+/**
+ * La clé d'une nature dans l'item des natures cachées : la nature repliée (`fold`) ; `-` pour un dispositif sans nature
+ * (une clé vide se perdrait dans la liste `a|b`).
+ * @param {string} nature - La nature (telle qu'écrite dans la fiche).
+ * @returns {string}
+ */
+export const natureKey = nature => fold(String(nature ?? '').trim()) || '-'
 
 /**
  * Les natures des dispositifs gérés : sans doublon (sans tenir compte des majuscules ni des accents), triées ; `''` :
@@ -431,16 +441,19 @@ export const deviceNatures = rows => {
  * et son intitulé dans l'infobulle. Un dispositif non géré est ignoré.
  * @param {object[]} rows - Les fiches des dispositifs.
  * @param {{texts?: string[], hidden?: string[]}} [options] - Les champs écrits (`DEVICE_TEXTS`), les natures cachées
- *   (repliées, `fold`).
+ *   (leurs clés, `natureKey`).
  * @returns {string} Le SVG du groupe.
  */
 export const devicesSvg = (rows, {texts = ['label'], hidden = []} = {}) => {
   const masked = new Set(hidden)
-  const points = rows.filter(row => isYes(row.managed) && !masked.has(fold(String(row.nature ?? '').trim()))).flatMap(row => {
+  const points = rows.filter(row => isYes(row.managed) && !masked.has(natureKey(row.nature))).flatMap(row => {
     const coord = planCoord(row.place)
     if (coord === null) { return [] }
     const {x, y} = coord
-    const lines = texts.map(name => String(row[name] ?? '').trim()).filter(text => text !== '')
+    const lines = texts.flatMap(name => {
+      const text = String(row[name] ?? '').trim()
+      return DEVICE_TEXTS.find(t => t.name === name)?.split ? text.split(/\s+/) : [text]
+    }).filter(text => text !== '')
     const tip = [row.label, row.title].map(text => String(text ?? '').trim()).filter(text => text !== '').join(' — ')
     const text = lines.length === 0
       ? ''
@@ -473,22 +486,47 @@ view-plans-building .vpb-device circle { fill: #e65100; stroke: white; stroke-wi
 view-plans-building .vpb-device text { fill: #0d3c61; stroke: white; stroke-width: 3px; paint-order: stroke; font: bold 17px Arial, sans-serif; }
 @media (hover: hover) { view-plans-building .vpb-device:hover circle { fill: #ff9800; } }
 view-plans-building-layers { display: grid; gap: .2rem; padding: .3rem .5rem; }
-view-plans-building-layers .vpb-section { margin-top: .4rem; padding-top: .3rem; border-top: 1px solid var(--rc-border); font-weight: bold; }
-view-plans-building-layers .vpb-sub { padding-left: 1.2rem; }
 `)
 
 /**
- * Les cases des couches du plan d'un logement (le plan de la route, `BUILDING_PLANS`) : une case par couche, qui
- * règle son item (`layerItem`, propre au PC ou au téléphone) ; dans le bandeau de la vue (action
- * `plansBuildingLayers`) et à gauche de l'en-tête. Un plan qui a des dispositifs : la case de la couche Dispositifs,
- * celles des textes écrits (`DEVICE_TEXTS`), et une case par nature des dispositifs gérés (`deviceNatures`), qui émet
- * `plansNature`.
+ * Les cases des couches du plan d'un logement (le plan de la route, `BUILDING_PLANS`) : une case par couche du dessin
+ * SVG, qui règle son item (`layerItem`, propre au PC ou au téléphone) ; dans le bandeau de la vue (action
+ * `plansBuildingLayers`) et à gauche de l'en-tête. Les dispositifs ont leur propre menu
+ * (`view-plans-building-devices`).
+ */
+class ViewPlansBuildingLayers extends WComponent {
+  attach () {
+    const box = ({layer, label, shown}) =>
+      `<rc-checkbox data-item="${escapeHtml(layerItem(layer))}"${shown ? ' checked' : ''}>${escapeHtml(label)}</rc-checkbox>`
+    this.innerHTML((routePlan()?.layers ?? []).map(box).join(''))
+  }
+}
+WComponent.define('view-plans-building-layers', ViewPlansBuildingLayers)
+
+css(/* css */ `
+view-plans-building-devices { display: grid; grid-template-columns: max-content max-content; gap: .6rem 1.5rem;
+  padding: .3rem .5rem; }
+@media (max-width: 30rem) { view-plans-building-devices { grid-template-columns: max-content; } }
+view-plans-building-devices .vpd-column { display: grid; gap: .2rem; align-content: start; }
+view-plans-building-devices .vpd-title { font-weight: bold; padding-bottom: .2rem; border-bottom: 1px solid var(--rc-border); }
+view-plans-building-devices .vpd-all { display: flex; gap: .3rem; align-items: center; }
+`)
+
+/**
+ * Le menu des dispositifs du plan d'un logement qui en a (`devices` de `BUILDING_PLANS`), en deux colonnes (l'une
+ * sous l'autre sur un écran étroit) ; dans le bandeau de la vue (action `plansBuildingDevices`) et à gauche de
+ * l'en-tête.
+ *
+ * - **Montrés** : une case par nature des dispositifs gérés (`deviceNatures`), qui émet `plansNature` ; « Tous » et
+ *   « Aucun » (`plansNatureAll`) les règlent d'un coup. Un dispositif est montré si sa nature est cochée.
+ * - **Détails** : les textes écrits à côté de chaque point (`DEVICE_TEXTS`), chacun son item (`devicesItem`).
  *
  * @listens {{scope: string}} cardsChanged - La table des dispositifs a changé : les natures sont refaites.
  * @fires {{nature: string, value: string}} plansNature - Une nature montrée (`yes`) ou cachée (`no`).
+ * @fires {{value: string}} plansNatureAll - Toutes les natures montrées (`yes`) ou cachées (`no`).
  * @item {in} view-plans-$-pc-devices-hidden - Les natures cachées (voir `devicesItem`).
  */
-class ViewPlansBuildingLayers extends WComponent {
+class ViewPlansBuildingDevices extends WComponent {
   attach () {
     this.plan = routePlan()
     this.hidden = []
@@ -507,23 +545,31 @@ class ViewPlansBuildingLayers extends WComponent {
   cardsChangedDispatched ({scope}) { if (scope === this.plan?.devices) { this.#render() } }
 
   #render () {
-    const plan = this.plan
-    const box = (attributes, label, checked, sub = false) =>
-      `<rc-checkbox ${attributes}${checked ? ' checked' : ''}${sub ? ' class="vpb-sub"' : ''}>${escapeHtml(label)}</rc-checkbox>`
-    const parts = (plan?.layers ?? []).map(({layer, label, shown}) => box(`data-item="${escapeHtml(layerItem(layer))}"`, label, shown))
-    if (plan?.devices !== undefined) {
-      const table = cardTable(plan.devices)
-      parts.push('<div class="vpb-section">Dispositifs</div>', box(`data-item="${escapeHtml(devicesItem())}"`, 'Montrés', false),
-        ...DEVICE_TEXTS.map(({name, label, shown}) => box(`data-item="${escapeHtml(devicesItem(name))}"`, label, shown, true)))
-      const natures = table.state === 'ready' || table.state === 'cache' ? deviceNatures(table.rows) : []
-      if (natures.length > 0) { parts.push('<div class="vpb-section">Natures</div>') }
-      parts.push(...natures.map(nature => box(`data-event="plansNature" data-param="${escapeHtml(JSON.stringify({nature: fold(nature)}))}"`,
-        nature === '' ? '(sans nature)' : nature, !this.hidden.includes(fold(nature)))))
+    if (this.plan?.devices === undefined) {
+      this.innerHTML('')
+      return
     }
-    this.innerHTML(parts.join(''))
+    const box = (attributes, label, checked) => `<rc-checkbox ${attributes}${checked ? ' checked' : ''}>${escapeHtml(label)}</rc-checkbox>`
+    const table = cardTable(this.plan.devices)
+    // « (sans nature) » en dernier
+    const natures = table.state === 'ready' || table.state === 'cache' ? deviceNatures(table.rows).sort((a, b) => (a === '') - (b === '')) : []
+    const all = value => `data-event="plansNatureAll" data-param="${escapeHtml(JSON.stringify({value}))}"`
+    const shown = natures.map(nature => box(`data-event="plansNature" data-param="${escapeHtml(JSON.stringify({nature: natureKey(nature)}))}"`,
+      nature === '' ? '(sans nature)' : nature, !this.hidden.includes(natureKey(nature))))
+    const details = DEVICE_TEXTS.map(({name, label, shown}) => box(`data-item="${escapeHtml(devicesItem(name))}"`, label, shown))
+    this.innerHTML(/* html */ `
+      <div class="vpd-column vpd-shown">
+        <div class="vpd-title">Montrés</div>
+        ${natures.length === 0 ? '' : `<div class="vpd-all"><rc-text-button link ${all('yes')}>Tous</rc-text-button>·<rc-text-button link ${all('no')}>Aucun</rc-text-button></div>`}
+        ${shown.join('')}
+      </div>
+      <div class="vpd-column vpd-details">
+        <div class="vpd-title">Détails</div>
+        ${details.join('')}
+      </div>`)
   }
 }
-WComponent.define('view-plans-building-layers', ViewPlansBuildingLayers)
+WComponent.define('view-plans-building-devices', ViewPlansBuildingDevices)
 
 /**
  * La zone de gauche de l'en-tête (PC) pour le plan d'un logement : les couches montrées.
@@ -534,7 +580,10 @@ WComponent.define('view-plans-building-layers', ViewPlansBuildingLayers)
  */
 class ViewPlansBuildingHeader extends WComponent {
   attach () {
-    this.innerHTML('<rc-dropdown flat icon="tile" size="33" title="Couches montrées" content="view-plans-building-layers"></rc-dropdown>')
+    const devices = routePlan()?.devices === undefined
+      ? ''
+      : '<rc-dropdown flat icon="device" size="33" title="Dispositifs montrés et leurs détails" content="view-plans-building-devices"></rc-dropdown>'
+    this.innerHTML(`<rc-dropdown flat icon="tile" size="33" title="Couches montrées" content="view-plans-building-layers"></rc-dropdown>${devices}`)
   }
 }
 WComponent.define('view-plans-building-header', ViewPlansBuildingHeader)
@@ -545,11 +594,13 @@ WComponent.define('view-plans-building-header', ViewPlansBuildingHeader)
  *
  * - **Couches** (action `plansBuildingLayers` du bandeau de la vue, et à gauche de l'en-tête) : les groupes du SVG
  *   montrés ou cachés.
+ * - **Dispositifs** (action `plansBuildingDevices`, et à gauche de l'en-tête ; seulement pour un plan qui en a) : les
+ *   natures montrées et les détails écrits à côté des points.
  * - **Marque** : `#<univers>/plv/<x,y>` ou `#hom/pln/<x,y>` (l'icône des coordonnées d'une fiche) : la marque du
  *   fichier (`#mapmarker`), sa pointe sur ce point ; la vue défile jusqu'à elle. Sans coordonnées : pas de marque.
- * - **Dispositifs** (le plan de la Domotique, `devices` de `BUILDING_PLANS`) : une couche dessinée par SweetHome
- *   (`devicesSvg`), cachée par défaut : un point par dispositif géré, ses textes choisis dans le menu des couches, ses
- *   natures montrées ou cachées ; un clic sur un dispositif ouvre sa fiche.
+ * - **Couche des dispositifs** (le plan de la Domotique, `devices` de `BUILDING_PLANS`) : dessinée par SweetHome
+ *   (`devicesSvg`) : un point par dispositif géré dont la nature est montrée, ses détails choisis dans le menu des
+ *   dispositifs ; un clic sur un dispositif ouvre sa fiche.
  * - **Clic** sur le plan : ses coordonnées en unités du SVG (celles de la couche Coordonnées), en rouge sur le plan
  *   (elles défilent avec lui), et copiées dans le presse-papiers ; un autre clic les déplace.
  * - **Envoyer le plan** (action `plansUpload`) : un fichier SVG choisi remplace celui de Drive.
@@ -559,14 +610,15 @@ WComponent.define('view-plans-building-header', ViewPlansBuildingHeader)
  * @listens googleConnected - Connecté : le plan est lu.
  * @listens {{scope: string}} cardsChanged - La table des dispositifs a changé : la couche est redessinée.
  * @listens {{nature: string, value: string}} plansNature - Une nature des dispositifs montrée ou cachée (le menu).
+ * @listens {{value: string}} plansNatureAll - Toutes les natures montrées (`yes`) ou cachées (`no`).
  * @item {in} view-plans-$-pc-wall - Une couche montrée (un item par couche, `-pc-` ou `-phone-`, voir `layerItem`).
- * @item {inout} view-plans-$-pc-devices - La couche Dispositifs, ses textes et ses natures cachées (voir `devicesItem`).
+ * @item {inout} view-plans-$-pc-devices-hidden - Les natures cachées, et les textes écrits (voir `devicesItem`).
  */
 class ViewPlansBuilding extends WComponent {
   attach () {
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="plansBuildingLayers plansUpload"></view-title>
+        <view-title actions="plansBuildingLayers${routePlan()?.devices === undefined ? '' : ' plansBuildingDevices'} plansUpload"></view-title>
         <div class="vpb-plan"></div>
       </div>`)
     this.elPlan = this.element.querySelector('.vpb-plan')
@@ -574,7 +626,7 @@ class ViewPlansBuilding extends WComponent {
     this.coord = null // les coordonnées de la marque
     this.items = {}
     this.observeDom(this.elPlan, 'click', 'planClicked')
-    this.listen(['routeChanged', 'plansUpload', 'googleConnected', 'cardsChanged', 'plansNature'])
+    this.listen(['routeChanged', 'plansUpload', 'googleConnected', 'cardsChanged', 'plansNature', 'plansNatureAll'])
   }
 
   routeChangedDispatched ({scope = '', terms = []}) {
@@ -586,7 +638,7 @@ class ViewPlansBuilding extends WComponent {
     if (plan !== this.plan) {
       this.plan = plan
       this.unobserveItems()
-      const devices = plan.devices === undefined ? [] : [devicesItem(), devicesItem('hidden'), ...DEVICE_TEXTS.map(({name}) => devicesItem(name))]
+      const devices = plan.devices === undefined ? [] : [devicesItem('hidden'), ...DEVICE_TEXTS.map(({name}) => devicesItem(name))]
       this.observeItems([...plan.layers.map(({layer}) => layerItem(layer)), ...devices])
       if (plan.devices !== undefined && cardScopes.includes(plan.devices)) { openCards(plan.devices) }
       this.#load()
@@ -609,6 +661,14 @@ class ViewPlansBuilding extends WComponent {
     const hidden = new Set(String(this.items[devicesItem('hidden')] ?? '').split('|').filter(text => text !== ''))
     if (value === 'no') { hidden.add(nature) } else { hidden.delete(nature) }
     this.setItem(devicesItem('hidden'), [...hidden].sort().join('|'))
+  }
+
+  // « Tous » ou « Aucun » (le menu des dispositifs) : aucune nature cachée, ou toutes celles des dispositifs gérés
+  plansNatureAllDispatched ({value = ''}) {
+    if (this.plan?.devices === undefined) { return }
+    const table = cardTable(this.plan.devices)
+    const natures = value === 'no' && ['ready', 'cache'].includes(table.state) ? deviceNatures(table.rows).map(natureKey) : []
+    this.setItem(devicesItem('hidden'), [...new Set(natures)].sort().join('|'))
   }
 
   googleConnectedDispatched () { if (this.plan !== undefined && this.elPlan.querySelector('svg') === null) { this.#load() } }
@@ -722,7 +782,7 @@ class ViewPlansBuilding extends WComponent {
     if (!svg || this.plan?.devices === undefined) { return }
     svg.querySelector('.vpb-devices')?.remove()
     const table = cardTable(this.plan.devices)
-    if (this.items[devicesItem()] !== 'yes' || !cardScopes.includes(this.plan.devices) || !['ready', 'cache'].includes(table.state)) { return }
+    if (!cardScopes.includes(this.plan.devices) || !['ready', 'cache'].includes(table.state)) { return }
     const texts = DEVICE_TEXTS.filter(({name, shown}) => {
       const value = this.items[devicesItem(name)]
       return value === undefined || value === '' ? shown : value !== 'no'

@@ -1513,8 +1513,8 @@ export const cardBricks = {
     }, {
       name: 'mac',
       column: 10,
-      label: 'Adresse MAC',
-      tooltip: 'Adresse MAC du dispositif (six paires de chiffres hexadécimaux séparées par « : » ou « - »)',
+      label: 'Adresse MAC/IEEE',
+      tooltip: 'Adresse MAC du dispositif (six paires de chiffres hexadécimaux séparées par « : » ou « - »), ou adresse IEEE d\'un dispositif Zigbee (huit paires, ou « 0x » suivi de seize chiffres hexadécimaux)',
       sortable: true,
       filtrable: true,
       format: 'text',

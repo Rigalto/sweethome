@@ -24,8 +24,9 @@ Google Drive (`BUILDING_PLANS`). Les fonctions communes aux plans y sont.
 | `BUILDING_PLANS` | const | Les plans d'un logement, par univers-brique : le fichier SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et les couches : un groupe du SVG par sa classe (`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs placés par SweetHome sur le plan (`devicesSvg`). |
 | `cleanSvg` | function | Le texte d'un SVG prêt à être mis dans la page : sans scripts, sans `<foreignObject>`, sans attributs `on…` ni liens `javascript:` (un `xlink:` non déclaré est accepté, comme dans une page HTML) ; ses règles `<style>` limitées au plan (imbriquées dans `view-plans-building .vpb-plan`) ; sans `width` ni `height` (mis à la largeur de la vue, `viewBox` ajoutée si elle manque). |
 | `planCoord` | function | Les coordonnées d'un chemin `#<univers>/plv/<x,y>` (ou `pln`) : `{x, y}` ; `null` sans coordonnées valides. |
-| `DEVICE_TEXTS` | const | Les textes d'un dispositif que la couche Dispositifs peut écrire à côté de son point : le champ de la fiche, son libellé (dans le menu des couches), écrit par défaut ou non. |
-| `devicesItem` | function | Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : la couche montrée (`view-plans-$-pc-devices`, cachée tant qu'il n'est pas réglé), un texte écrit (`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées (`view-plans-$-pc-devices-hidden` : les natures repliées, `fold`, séparées par `\|`). |
+| `DEVICE_TEXTS` | const | Les textes d'un dispositif que la couche Dispositifs peut écrire à côté de son point : le champ de la fiche, son libellé (dans le menu des couches), écrit par défaut ou non ; `split` : une ligne par mot (les entités de Home Assistant, séparées par des espaces). |
+| `devicesItem` | function | Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : un texte écrit (`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées (`view-plans-$-pc-devices-hidden` : les clés des natures, `natureKey`, séparées par `\|`). Un dispositif est montré si sa nature n'est pas cachée : toutes cachées, la couche est vide. |
+| `natureKey` | function | La clé d'une nature dans l'item des natures cachées : la nature repliée (`fold`) ; `-` pour un dispositif sans nature (une clé vide se perdrait dans la liste `a\|b`). |
 | `deviceNatures` | function | Les natures des dispositifs gérés : sans doublon (sans tenir compte des majuscules ni des accents), triées ; `''` : sans nature. |
 | `devicesSvg` | function | La couche Dispositifs d'un plan : un groupe `<g class="vpb-devices">`, un point par dispositif géré qui a des coordonnées et dont la nature n'est pas cachée, avec les textes choisis à sa droite (un par ligne) ; son étiquette et son intitulé dans l'infobulle. Un dispositif non géré est ignoré. |
 
@@ -114,17 +115,28 @@ Les coordonnées d'un chemin `#<univers>/plv/<x,y>` (ou `pln`) : `{x, y}` ; `nul
 
 ### devicesItem()
 
-Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : la
-couche montrée (`view-plans-$-pc-devices`, cachée tant qu'il n'est pas réglé), un texte écrit
-(`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées (`view-plans-$-pc-devices-hidden` :
-les natures repliées, `fold`, séparées par `|`).
+Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : un
+texte écrit (`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées
+(`view-plans-$-pc-devices-hidden` : les clés des natures, `natureKey`, séparées par `|`). Un dispositif est montré si
+sa nature n'est pas cachée : toutes cachées, la couche est vide.
 
 | Paramètre | Type | Description |
 | --- | --- | --- |
-| `name` | string | Un texte (`label`…), `hidden` ; rien : la couche. |
+| `name` | string | Un texte (`label`…), `hidden` ; rien : `view-plans-$-pc-devices` (plus utilisé). |
 | `phone` | boolean | Sur téléphone (par défaut : le mode d'affichage de la page). |
 
 **Renvoie** `string` L'item.
+
+### natureKey()
+
+La clé d'une nature dans l'item des natures cachées : la nature repliée (`fold`) ; `-` pour un dispositif sans nature
+(une clé vide se perdrait dans la liste `a|b`).
+
+| Paramètre | Type | Description |
+| --- | --- | --- |
+| `nature` | string | La nature (telle qu'écrite dans la fiche). |
+
+**Renvoie** `string` 
 
 ### deviceNatures()
 
@@ -146,6 +158,6 @@ et son intitulé dans l'infobulle. Un dispositif non géré est ignoré.
 | Paramètre | Type | Description |
 | --- | --- | --- |
 | `rows` | object[] | Les fiches des dispositifs. |
-| `options` | {texts?: string[], hidden?: string[]} | Les champs écrits (`DEVICE_TEXTS`), les natures cachées (repliées, `fold`). |
+| `options` | {texts?: string[], hidden?: string[]} | Les champs écrits (`DEVICE_TEXTS`), les natures cachées (leurs clés, `natureKey`). |
 
 **Renvoie** `string` Le SVG du groupe.

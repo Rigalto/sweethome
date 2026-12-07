@@ -1,6 +1,6 @@
 # API
 
-197 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+198 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -218,6 +218,7 @@
 | [ViewMeteo](ViewMeteo.md) | classe | `WComponent` |
 | [ViewMeteoKey](ViewMeteoKey.md) | classe | `WComponent` |
 | [ViewPlansBuilding](ViewPlansBuilding.md) | classe | `WComponent` |
+| [ViewPlansBuildingDevices](ViewPlansBuildingDevices.md) | classe | `WComponent` |
 | [ViewPlansBuildingHeader](ViewPlansBuildingHeader.md) | classe | `WComponent` |
 | [ViewPlansBuildingLayers](ViewPlansBuildingLayers.md) | classe | `WComponent` |
 | [ViewPlansLayers](ViewPlansLayers.md) | classe | `WComponent` |

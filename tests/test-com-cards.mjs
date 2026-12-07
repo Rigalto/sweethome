@@ -532,6 +532,9 @@ describe('Cards — les dispositifs (Domotique)', () => {
   const card = {id: 'homdevx', label: 'N-NAS'}
   const ok = values => checkCard({...card, ...values}, dev, []).length === 0
   assert('MAC et IP contrôlées', ok({mac: '34:08:04:96:0F:11', ip: '192.168.1.14'}) && ok({mac: '34-08-04-96-0f-11'}) && !ok({mac: '34:08:04:96:0F'}) && !ok({ip: '192.168.1.300'}))
+  assert('adresse IEEE (Zigbee) : 8 paires, ou 0x et 16 chiffres', of('mac').label === 'Adresse MAC/IEEE' &&
+    ok({mac: '00:12:4b:00:1c:a1:b8:46'}) && ok({mac: '00-12-4B-00-1C-A1-B8-46'}) && ok({mac: '0x00124b001ca1b846'}) &&
+    !ok({mac: '00:12:4b:00:1c:a1:b8'}) && !ok({mac: '0x00124b001ca1b84'}) && !ok({mac: '00124b001ca1b846'}))
   assert('les entités de Home Assistant : séparées par des espaces', ok({entities: 'switch.prise_salon sensor.prise_salon_power'}) && ok({entities: ''}) &&
     !ok({entities: 'switch'}) && !ok({entities: 'Switch.Salon'}) && !ok({entities: 'switch.a,sensor.b'}))
   assert('la note : la dernière de la fiche', of('note').kind === 'textarea' && dev.filter(f => f.cardable && f.layout !== 'none').at(-1).name === 'note')
