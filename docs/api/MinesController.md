@@ -20,7 +20,7 @@ y revient. À l'affichage, la vue lit la partie (`grid` : `width`, `height`, `va
   visible (`Stopwatch` de Ricochet) ; arrêté à la fin.
 - **Partie en cours** : gardée dans la session après chaque action (la grille, le temps, le mode). Un rechargement
   la reprend ; un nouvel onglet commence une nouvelle partie.
-- **Fin** : gagnée ou perdue, `minesEnded` pour la vue, `gameEnded` pour le futur module des statistiques ; une
+- **Fin** : gagnée ou perdue, `minesEnded` pour la vue, `gameEnded` pour les statistiques (`game-stats`) ; une
   partie commencée et remplacée par une autre (nouvelle partie, autres réglages) est annoncée abandonnée.
 
 ## Interface

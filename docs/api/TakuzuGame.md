@@ -32,8 +32,8 @@ revient. À l'affichage, la vue lit l'état (`shown`, `editing`, `marks`, `tips`
 - **Partie en cours** : gardée dans la session de Ricochet (`session`, `sessionStorage`) après chaque action :
   l'historique, les marques, les règles, l'origine et le brouillon. Un rechargement reprend tout ; un nouvel onglet
   commence par une grille vide 8 × 8. La grille sauvegardée, elle, est un item de configuration : elle dure.
-- **Statistiques** : la première fois que la partie est vérifiée complète et valide, `gameEnded` l'annonce au futur
-  module des statistiques (temps de jeu, taille, origine, indices et résolutions utilisés) ; une
+- **Statistiques** : la première fois que la partie est vérifiée complète et valide, `gameEnded` l'annonce aux
+  statistiques (`game-stats` ; score : le temps de jeu d'une partie gagnée, `null` sinon ; temps de jeu, taille, origine, indices et résolutions utilisés) ; une
   partie commencée et remplacée par une autre avant d'être gagnée est annoncée abandonnée, avec sa durée.
 - **Vérification automatique** : deux secondes après le dernier coup qui remplit la grille, le contrôleur la vérifie
   (une tâche planifiée, `schedule()`, relancée à chaque coup).
@@ -69,7 +69,7 @@ revient. À l'affichage, la vue lit l'état (`shown`, `editing`, `marks`, `tips`
 | événement | `takuzuMessage` | sortie | `{message}` : un échec ou un avertissement (génération, presse-papiers, énoncé). |
 | événement | `takuzuValidated` | sortie | L'énoncé est validé : la partie commence (la vue revient au chemin du jeu). |
 | événement | `takuzuEditRequested` | sortie | Un énoncé collé est refusé : il attend dans la saisie (la vue va au chemin de la saisie). |
-| événement | `gameEnded` | sortie | `{game: 'takuzu', outcome, score: null, duration, at, device, details: {size, origin, hints, solves}}` : pour les statistiques ; `won` la première fois que la partie est vérifiée complète et valide (vérification demandée ou automatique), `abandoned` quand une autre grille remplace une partie commencée (un coup joué) et pas gagnée (grille générée, énoncé validé ou collé, grille sauvegardée reprise) ; `device` : `pc` ou `phone` ; `origin` : `generated` ou `statement` (énoncé saisi ou collé) ; `hints`, `solves` : le nombre d'indices et de « Tout résoudre » utilisés ; la durée est le temps de jeu, depuis le premier coup, onglet visible seulement (`Stopwatch` de Ricochet). |
+| événement | `gameEnded` | sortie | `{game: 'takuzu', outcome, score, duration, at, device, details: {size, origin, hints, solves}}` : pour les statistiques ; `won` la première fois que la partie est vérifiée complète et valide (vérification demandée ou automatique), `abandoned` quand une autre grille remplace une partie commencée (un coup joué) et pas gagnée (grille générée, énoncé validé ou collé, grille sauvegardée reprise) ; `device` : `pc` ou `phone` ; `origin` : `generated` ou `statement` (énoncé saisi ou collé) ; `hints`, `solves` : le nombre d'indices et de « Tout résoudre » utilisés ; la durée est le temps de jeu, depuis le premier coup, onglet visible seulement (`Stopwatch` de Ricochet). |
 | item | `game-takuzu-grid` | entrée | La grille sauvegardée (énoncé et partie ; `g:` devant pour une grille générée). |
 | item | `game-takuzu-generated` | sortie | `yes` si la partie vient d'une grille générée, `no` sinon. |
 

@@ -488,7 +488,7 @@ const SESSION_NAME = 'game-puzzle' // la partie en cours, dans la session de Ric
  *   l'onglet est visible (`Stopwatch` de Ricochet) ; arrêté à la fin.
  * - **Partie en cours** : gardée dans la session après chaque action. Un rechargement la reprend ; un nouvel onglet
  *   commence une nouvelle partie.
- * - **Fin** : toutes les images faites, `puzzleEnded` pour la vue, `gameEnded` pour le futur module des statistiques ;
+ * - **Fin** : toutes les images faites, `puzzleEnded` pour la vue, `gameEnded` pour les statistiques (`game-stats`) ;
  *   une partie commencée et remplacée par une autre (nouvelle partie, autres réglages) est annoncée abandonnée.
  *
  * @item {in,out} game-puzzle-pc-level - Le niveau, sur PC : `beginner`, `intermediate`, `expert`, `custom`.

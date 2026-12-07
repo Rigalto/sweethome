@@ -40,6 +40,7 @@ const REGISTRY = [
   {name: 'SudokuGame', file: './test-sudoku-game.mjs'},
   {name: 'Aliens', file: './test-aliens.mjs'},
   {name: 'AliensGame', file: './test-aliens-game.mjs'},
+  {name: 'GameStats', file: './test-game-stats.mjs'},
   {name: 'Invaders', file: './test-invaders.mjs'},
   {name: 'InvadersGame', file: './test-invaders-game.mjs'},
   {name: 'Asteroids', file: './test-asteroids.mjs'},

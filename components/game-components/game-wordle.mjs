@@ -182,7 +182,7 @@ const ENCYCLOPEDIA_ITEM = 'modencyclopedia-term-$' // le terme du module « Ency
  *   (`Stopwatch` de Ricochet) ; gardé dans la session quand l'onglet est caché.
  * - **Fin de partie** : gagnée (le mot est **trouvé**) ou perdue après six essais (le mot est **révélé**). Alors
  *   seulement, le mot va au module « Encyclopédie » (item `modencyclopedia-term-$`) : il ne peut pas servir à tricher.
- *   L'événement `gameEnded` annonce la fin de partie au futur module des statistiques.
+ *   L'événement `gameEnded` annonce la fin de partie aux statistiques (`game-stats`).
  * - **Valider après la fin** : commence une nouvelle partie (la touche `Entrée` enchaîne les parties).
  *
  * @item {out} modencyclopedia-term-$ - Le mot cherché, en fin de partie.

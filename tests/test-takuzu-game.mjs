@@ -243,7 +243,7 @@ describe('TakuzuGame — fin de partie pour les statistiques (gameEnded)', () =>
   send('takuzuSet', {index: 0, value: '0'})
   let events = send('takuzuCheck')
   const ended = named(events, 'gameEnded')
-  assert('grille complète et valide : gameEnded, une fois', ended.length === 1 && ended[0].game === 'takuzu' && ended[0].outcome === 'won' && ended[0].score === null)
+  assert('grille complète et valide : gameEnded, une fois', ended.length === 1 && ended[0].game === 'takuzu' && ended[0].outcome === 'won' && ended[0].score === ended[0].duration)
   assert('détails : taille, origine (énoncé), indices, résolutions', same(ended[0].details, {size: 6, origin: 'statement', hints: 0, solves: 0}))
   assert('durée en secondes, date ISO locale, appareil', Number.isInteger(ended[0].duration) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(ended[0].at) && ended[0].device === 'pc')
   assert('vérifiée de nouveau : pas une seconde fin', named(send('takuzuCheck'), 'gameEnded').length === 0)

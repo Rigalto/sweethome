@@ -1,6 +1,6 @@
 # API
 
-201 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+203 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -55,6 +55,7 @@
 | [BreakoutController](BreakoutController.md) | classe | `WController` |
 | [BreakoutGame](BreakoutGame.md) | classe |  |
 | [DiceGrid](DiceGrid.md) | classe |  |
+| [game-stats](game-stats.module.md) | module |  |
 | [Game421](Game421.md) | classe | `WComponent` |
 | [Game421Controller](Game421Controller.md) | classe | `WController` |
 | [Game421Home](Game421Home.md) | classe | `WComponent` |
@@ -67,6 +68,7 @@
 | [GameMinesSettings](GameMinesSettings.md) | classe | `WComponent` |
 | [GamePuzzle](GamePuzzle.md) | classe | `WComponent` |
 | [GamePuzzleSettings](GamePuzzleSettings.md) | classe | `WComponent` |
+| [GameStatsController](GameStatsController.md) | classe | `WController` |
 | [GameSudoku](GameSudoku.md) | classe | `WComponent` |
 | [GameSudokuLevel](GameSudokuLevel.md) | classe | `WComponent` |
 | [GameTakuzu](GameTakuzu.md) | classe | `WComponent` |

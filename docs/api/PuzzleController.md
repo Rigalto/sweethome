@@ -23,7 +23,7 @@ y revient. À l'affichage, la vue lit la partie (`board` : `rows`, `columns`, `c
   l'onglet est visible (`Stopwatch` de Ricochet) ; arrêté à la fin.
 - **Partie en cours** : gardée dans la session après chaque action. Un rechargement la reprend ; un nouvel onglet
   commence une nouvelle partie.
-- **Fin** : toutes les images faites, `puzzleEnded` pour la vue, `gameEnded` pour le futur module des statistiques ;
+- **Fin** : toutes les images faites, `puzzleEnded` pour la vue, `gameEnded` pour les statistiques (`game-stats`) ;
   une partie commencée et remplacée par une autre (nouvelle partie, autres réglages) est annoncée abandonnée.
 
 ## Interface

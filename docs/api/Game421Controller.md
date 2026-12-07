@@ -19,7 +19,7 @@ y revient. À l'affichage, la vue lit la partie (`grid` : `values`, `lines`, `fo
 - **Temps de jeu** (`stopwatch`, `duration`) : il part du premier coup (un 4 choisi, ou une suite proposée) et ne
   compte que lorsque l'onglet est visible (`Stopwatch` de Ricochet) ; gardé dans la session quand l'onglet est
   caché.
-- **Fin** : toutes les suites trouvées ; `g421Won` pour la vue, `gameEnded` pour le futur module des statistiques
+- **Fin** : toutes les suites trouvées ; `g421Won` pour la vue, `gameEnded` pour les statistiques (`game-stats`)
   (score : le temps de jeu, en secondes).
 
 ## Interface
