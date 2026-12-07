@@ -14,7 +14,9 @@ La liste des fiches d'une brique (mode `cards`, pour les univers-briques de
 | `ViewCardsGoogle` | class | Une mention, tant que le compte Google n'est pas connecté : son texte (le contenu de la balise) dit ce qui manque à la vue ; elle disparaît dès la connexion, et revient à la déconnexion ou à l'expiration du jeton. Les listes, les fiches et leur saisie en ont une. |
 | `TEXTS_ITEM` | const | L'item qui cache ou montre les textes des fiches (`no` : cachés). |
 | `LINKS_ITEM` | const |  |
+| `HA_ITEM` | const |  |
 | `cardMarkdown` | function | Le HTML d'un texte Markdown d'une fiche : ses images et ses liens vers les fichiers de la fiche (ou d'une autre fiche : `<id>/<nom>`, voir `cardFileRef`) lus dans Google Drive, les images par `rc-image` (source `card`), les fichiers ouverts dans la visionneuse de Drive (événement `cardsFileOpen`) ; sans fiche (`id` vide : un texte de l'ancienne base), les adresses telles quelles. Un lien cassé (`brokenLink` : fiche supprimée, fichier absent de sa colonne « Fichiers ») est montré barré, sans lien. |
+| `ViewCardsHa` | class | Les valeurs Home Assistant d'un dispositif, sous sa fiche et avant ses liens (`view-cards-card` lui dit la fiche montrée) : ses grandeurs, formatées et colorées, puis ses autres entités telles quelles (`haValuesHtml`) ; refaites à chaque changement des valeurs. |
 | `ViewCardsCard` | class | Une fiche, en visualisation (mode `cards-card`, chemin `<univers>/<brique>/table/<id>/card`) : les champs dans l'ordre de la définition, placés selon leur `layout` (`cardLayout` de `com-cards.mjs`) : l'en-tête (étiquette à gauche, groupe à droite), les cellules sur deux colonnes (une seule sur téléphone), le pied (le nombre de mots). |
 | `ViewCardsEdit` | class | La saisie d'une fiche (mode `cards-edit`) : sa modification, sa duplication, ou l'ajout d'une fiche. Un champ de saisie par champ modifiable (`editableFields`), dans l'ordre de la définition, les uns sous les autres ; les champs courts sur la moitié de la largeur (toute la largeur sur téléphone), les textes et les champs longs sur toute la largeur. Le bandeau de la vue dit la saisie. |
 
@@ -93,6 +95,12 @@ colonne « Fichiers ») est montré barré, sans lien.
 
 **Renvoie** `string` 
 
+### ViewCardsHa
+
+Les valeurs Home Assistant d'un dispositif, sous sa fiche et avant ses liens (`view-cards-card` lui dit la fiche
+montrée) : ses grandeurs, formatées et colorées, puis ses autres entités telles quelles (`haValuesHtml`) ; refaites
+à chaque changement des valeurs.
+
 ### ViewCardsCard
 
 Une fiche, en visualisation (mode `cards-card`, chemin
@@ -123,6 +131,9 @@ Une fiche, en visualisation (mode `cards-card`, chemin
 - **Compte Google** non connecté : une mention en tête (`view-cards-google`), jusqu'à la connexion.
 - **Les Livres** : la fiche d'un roman, d'un tome, d'un chapitre ou d'une scène devient le niveau courant, avec ses
   ancêtres ; celle d'un personnage, d'un lieu… d'un autre roman change le roman courant (`followCard`).
+- **Les dispositifs** (`HA_DEVICE_SCOPES`) : la section « Home Assistant » en fin de fiche (`haCardSection` :
+  l'appareil, ses entités) ; ses valeurs dans la vue `view-cards-ha`, entre la fiche et les liens, cachée ou montrée
+  par les actions `cardsHaHide` et `cardsHaShow` (item `view-cards-$-ha-visible`).
 
 ```html
 <view-cards-card></view-cards-card>

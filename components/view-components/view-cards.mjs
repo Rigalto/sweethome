@@ -15,6 +15,7 @@ import {
   NOVEL_ITEM_LIST, cardContextKnown, contextScopes, currentNovel, followCard, levelContext, levelOf, novelContext, novelDefaults, novelRows, novelScenes, setNovelContext,
   withTotals
 } from '/components/com-components/com-novels.mjs'
+import {HA_DEVICE_SCOPES, haCardSection, haValuesHtml, startHomeAssistant} from '/components/com-components/com-home-assistant.mjs'
 import '/components/view-components/view-shared.mjs'
 
 // le nom, dans la session, du dernier univers d'arrivée d'un déplacement de fiche
@@ -324,7 +325,7 @@ export class ViewCards extends WComponent {
       </rc-dialog>`
       : /* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="cardsEnums cardsColumns cardsFilter" disabled></view-title>
+        <view-title actions="cardsEnums cardsColumns cardsFilter haSettings" disabled></view-title>
         <view-cards-google>Compte Google non connecté : la liste vient de la copie de ce navigateur, sans les changements faits
           ailleurs ; elle sera relue dans Google Drive dès la connexion (icône en haut à droite).</view-cards-google>
         <div class="vc-state" hidden></div>
@@ -962,6 +963,7 @@ export const TEXTS_ITEM = 'view-cards-$-text-visible'
 
 // la liste des liens sous la fiche : montrée (`yes`, par défaut) ou cachée (`no`), par univers-brique
 export const LINKS_ITEM = 'view-cards-$-links-visible'
+export const HA_ITEM = 'view-cards-$-ha-visible'
 
 // un lien qui ne mène à rien (brokenLink), dans la fiche
 const BROKEN = 'Lien cassé : la fiche citée, ou son fichier, n\'existe plus'
@@ -1079,6 +1081,51 @@ view-cards-card rc-floating-group[name="cards-card"] { --rc-floating: light-dark
 @media (max-width: 640px) { view-cards-card .vcc-cells { grid-template-columns: 1fr; } }
 `, {name: 'view-cards-card'})
 
+css(/* css */ `
+view-cards-ha { display: block; }
+view-cards-ha .vch-values { padding: .5rem 1rem; }
+`)
+
+/**
+ * Les valeurs Home Assistant d'un dispositif, sous sa fiche et avant ses liens (`view-cards-card` lui dit la fiche
+ * montrée) : ses grandeurs, formatées et colorées, puis ses autres entités telles quelles (`haValuesHtml`) ; refaites
+ * à chaque changement des valeurs.
+ *
+ * @listens {{}} haStatesChanged - Les valeurs de Home Assistant ont changé.
+ */
+export class ViewCardsHa extends WComponent {
+  attach () {
+    this.innerHTML(/* html */ `
+      <div class="view-frame" palette="view">
+        <view-title label="Valeurs Home Assistant"></view-title>
+        <div class="vch-values"></div>
+      </div>`)
+    this.elValues = this.element.querySelector('.vch-values')
+    this.scope = ''
+    this.id = ''
+    this.listen('haStatesChanged')
+  }
+
+  /**
+   * Montre les valeurs d'une fiche.
+   * @param {string} scope - La table des dispositifs.
+   * @param {string} id - L'identifiant de la fiche.
+   */
+  show (scope, id) {
+    this.scope = scope
+    this.id = id
+    this.#render()
+  }
+
+  haStatesChangedDispatched () { this.#render() }
+
+  #render () {
+    const card = this.scope === '' ? undefined : cardTable(this.scope).rows.find(row => row.id === this.id)
+    this.elValues.innerHTML = card === undefined ? '' : haValuesHtml(card)
+  }
+}
+WComponent.define('view-cards-ha', ViewCardsHa)
+
 /**
  * Une fiche, en visualisation (mode `cards-card`, chemin
  * `<univers>/<brique>/table/<id>/card`) : les champs dans l'ordre de la définition, placés selon leur `layout`
@@ -1108,6 +1155,9 @@ view-cards-card rc-floating-group[name="cards-card"] { --rc-floating: light-dark
  * - **Compte Google** non connecté : une mention en tête (`view-cards-google`), jusqu'à la connexion.
  * - **Les Livres** : la fiche d'un roman, d'un tome, d'un chapitre ou d'une scène devient le niveau courant, avec ses
  *   ancêtres ; celle d'un personnage, d'un lieu… d'un autre roman change le roman courant (`followCard`).
+ * - **Les dispositifs** (`HA_DEVICE_SCOPES`) : la section « Home Assistant » en fin de fiche (`haCardSection` :
+ *   l'appareil, ses entités) ; ses valeurs dans la vue `view-cards-ha`, entre la fiche et les liens, cachée ou montrée
+ *   par les actions `cardsHaHide` et `cardsHaShow` (item `view-cards-$-ha-visible`).
  *
  * ```html
  * <view-cards-card></view-cards-card>
@@ -1115,6 +1165,7 @@ view-cards-card rc-floating-group[name="cards-card"] { --rc-floating: light-dark
  *
  * @item {in} view-cards-$-text-visible - `no` : les textes sont cachés.
  * @item {in} view-cards-$-links-visible - `no` : la liste des liens est cachée.
+ * @item {in} view-cards-$-ha-visible - `no` : les valeurs Home Assistant d'un dispositif sont cachées.
  * @item {in} view-cards-$-sort - Le tri et les filtres de la liste (voir `CARD_ITEMS`) : l'ordre de « précédente » et
  *   « suivante ».
  * @item {in/out} current-novel - Les Livres : le roman courant (avec `current-tome` et `current-chapter`), changé par la
@@ -1132,6 +1183,7 @@ view-cards-card rc-floating-group[name="cards-card"] { --rc-floating: light-dark
  * @listens {{table: string, record?: string, field?: string}} fieldsChanged - Des champs ont changé (Ricochet) : la
  *   case de la fiche.
  * @listens {{scope: string, errors: string[]}} cardsFieldRefused - Une valeur refusée par la table : le message.
+ * @listens {{}} haStatesChanged - Les valeurs de Home Assistant ont changé : la section d'un dispositif.
  * @fires {{entid: string, label: string}} cardLabel - L'étiquette de la fiche affichée, quand elle change (le module
  *   Navigation la montre dans ses pages).
  */
@@ -1140,12 +1192,13 @@ export class ViewCardsCard extends WComponent {
     this.phone = displayMode === 'phone'
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="cardsCopyId cardsMove cardsLinksHide cardsLinksShow cardsTextsHide cardsTextsShow" disabled></view-title>
+        <view-title actions="cardsCopyId cardsMove cardsHaHide cardsHaShow cardsLinksHide cardsLinksShow cardsTextsHide cardsTextsShow" disabled></view-title>
         <view-cards-google>Compte Google non connecté : les images et les fichiers de la fiche ne peuvent pas être lus, et la
           fiche vient de la copie de ce navigateur ; tout sera relu dans Google Drive dès la connexion (icône en haut à
           droite).</view-cards-google>
         <div class="vcc-card"></div>
       </div>
+      <view-cards-ha hidden></view-cards-ha>
       <view-cards lien hidden></view-cards>
       <rc-floating-bar${this.phone ? ' size="22"' : ''}>
         <rc-floating-group name="card-moves">
@@ -1173,6 +1226,7 @@ export class ViewCardsCard extends WComponent {
     this.elCard = this.element.querySelector('.vcc-card')
     this.elMove = this.element.querySelector('rc-dialog[name="card-move"]')
     this.elLinks = this.element.querySelector('view-cards[lien]')
+    this.elHa = this.element.querySelector('view-cards-ha')
     this.buttons = Object.fromEntries([...this.element.querySelectorAll('rc-floating-button')].map(b => [b.getAttribute('name'), b]))
     this.scope = ''
     this.brick = ''
@@ -1181,7 +1235,7 @@ export class ViewCardsCard extends WComponent {
     this.items = {}
     this.request = 0 // les textes de l'ancienne base : seule la dernière demande compte
     this.listen(['routeChanged', 'cardsChanged', 'cardsGo', 'cardsBack', 'cardsCardAction', 'cardsFileOpen', 'cardsIdCopied', 'fieldsChanged',
-      'cardsFieldRefused', 'cardsMove', 'cardsMoveUnivers', 'cardsMoveConfirmed'])
+      'cardsFieldRefused', 'cardsMove', 'cardsMoveUnivers', 'cardsMoveConfirmed', 'haStatesChanged'])
   }
 
   routeChangedDispatched ({scope, brick, terms}) {
@@ -1199,9 +1253,10 @@ export class ViewCardsCard extends WComponent {
       this.buttons.dup.setAttribute('title', `Duplication de la ${card} (Ctrl-D)`)
       this.buttons.edit.setAttribute('title', `Modification de la ${card} (Ctrl-M)`)
       this.unobserveItems()
-      this.observeItems([TEXTS_ITEM, LINKS_ITEM, ...listItems(this.fields), ...novelItems(scope)])
+      this.observeItems([TEXTS_ITEM, LINKS_ITEM, HA_ITEM, ...listItems(this.fields), ...novelItems(scope)])
       openCards(scope)
       for (const other of [...refScopes(this.fields), ...contextScopes(brick)]) { openCards(other) } // les fiches citées (format ref), les ancêtres
+      if (HA_DEVICE_SCOPES.includes(scope)) { startHomeAssistant() }
     }
     this.followed = '' // chaque ouverture d'une fiche des Livres en fait le niveau courant
     this.id = id
@@ -1212,11 +1267,20 @@ export class ViewCardsCard extends WComponent {
     this.items = items
     // la liste des liens : pour une brique qui a des liens, si elle n'est pas cachée
     this.elLinks.hidden = !brickHasLink.split('|').includes(this.brick) || items[LINKS_ITEM] === 'no'
+    // les valeurs Home Assistant : la fiche d'un dispositif, si elles ne sont pas cachées
+    this.elHa.hidden = !HA_DEVICE_SCOPES.includes(this.scope) || items[HA_ITEM] === 'no'
     this.update()
   }
 
   cardsChangedDispatched ({scope}) {
     if (scope === this.scope || refScopes(this.fields ?? []).includes(scope) || contextScopes(this.brick).includes(scope)) { this.update() }
+  }
+
+  // un dispositif : seule sa section « Home Assistant » est refaite (l'appareil relié a pu changer)
+  haStatesChangedDispatched () {
+    const section = this.elCard?.querySelector('.ha-section')
+    const card = cardTable(this.scope).rows.find(row => row.id === this.id)
+    if (section && card !== undefined) { section.outerHTML = haCardSection(card) }
   }
 
   /** Refait la fiche, selon l'état de la table. */
@@ -1316,6 +1380,10 @@ export class ViewCardsCard extends WComponent {
       return `<div class="${classes}" data-name="${field.name}">${label}${this.#value(field, card, state)}</div>`
     })
     if (notice !== '' && !hidden) { html.push(`<div class="vcc-long vcc-old">${escapeHtml(notice)}</div>`) }
+    if (HA_DEVICE_SCOPES.includes(this.scope)) { // un dispositif : son appareil dans Home Assistant ; ses valeurs, sous la fiche
+      html.push(`<div class="vcc-long">${haCardSection(card)}</div>`)
+      this.elHa._component?.show(this.scope, card.id)
+    }
     this.elementInnerHTML(this.elCard, /* html */ `
       <div class="vcc-head"><div>${headerLeft.map(f => head(f, card[f.name])).join(' ')}</div>
         <div>${headerRight.map(f => head(f, card[f.name])).join(' ')}</div></div>

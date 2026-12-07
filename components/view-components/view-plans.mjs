@@ -4,7 +4,7 @@ import {googleAccount} from 'ricochet/adapters/google.mjs'
 import {cardScopes} from '/components/config/com-param-fields.mjs'
 import {validationPattern} from '/components/config/com-param-brick.mjs'
 import {cardTable, fold, isYes, openCards, readPlan, sendPlan} from '/components/com-components/com-cards.mjs'
-import {HA_QUANTITIES, deviceValues, haStates} from '/components/com-components/com-home-assistant.mjs'
+import {HA_QUANTITIES, deviceEntitiesOf, deviceValues, haStates, startHomeAssistant} from '/components/com-components/com-home-assistant.mjs'
 import '/components/view-components/view-shared.mjs'
 
 /**
@@ -389,8 +389,7 @@ export const planCoord = text => {
 
 /**
  * Les textes d'un dispositif que la couche Dispositifs peut écrire à côté de son point : le champ de la fiche, son
- * libellé (dans le menu des couches), écrit par défaut ou non ; `split` : une ligne par mot (les entités de Home
- * Assistant, séparées par des espaces).
+ * libellé (dans le menu des dispositifs), écrit par défaut ou non.
  */
 export const DEVICE_TEXTS = [
   {name: 'label', label: 'Étiquette', shown: true},
@@ -398,7 +397,7 @@ export const DEVICE_TEXTS = [
   {name: 'ip', label: 'Adresse IP', shown: false},
   {name: 'mac', label: 'Adresse MAC/IEEE', shown: false},
   {name: 'protocol', label: 'Protocole', shown: false},
-  {name: 'entities', label: 'Entité Home Assistant', shown: false, split: true}
+  {name: 'haDevice', label: 'Appareil Home Assistant', shown: false}
 ]
 
 /**
@@ -441,26 +440,21 @@ export const deviceNatures = rows => {
  * coordonnées et dont la nature n'est pas cachée, avec les textes choisis à sa droite (un par ligne) ; son étiquette
  * et son intitulé dans l'infobulle. Un dispositif non géré est ignoré.
  * @param {object[]} rows - Les fiches des dispositifs.
- * @param {{texts?: string[], hidden?: string[], values?: string[], states?: Map<string, object>}} [options] - Les champs
- *   écrits (`DEVICE_TEXTS`), les natures cachées (leurs clés, `natureKey`), les grandeurs de Home Assistant écrites
- *   (`HA_QUANTITIES`, d'après les entités du champ `entities` : une ligne par valeur, colorée selon sa tonalité, avec
- *   son adresse en `data-field`), les états (par défaut : ceux connus, `haStates`).
+ * @param {{texts?: string[], hidden?: string[], values?: string[], states?: Map<string, object>, entitiesOf?: Function}}
+ *   [options] - Les champs écrits (`DEVICE_TEXTS`), les natures cachées (leurs clés, `natureKey`), les grandeurs de
+ *   Home Assistant écrites (`HA_QUANTITIES` : une ligne par valeur, colorée selon sa tonalité, avec son adresse en
+ *   `data-field`), les états (par défaut : ceux connus, `haStates`), les entités d'une fiche (par défaut : celles de
+ *   son appareil dans Home Assistant, `deviceEntitiesOf`).
  * @returns {string} Le SVG du groupe.
  */
-export const devicesSvg = (rows, {texts = ['label'], hidden = [], values = [], states = haStates()} = {}) => {
+export const devicesSvg = (rows, {texts = ['label'], hidden = [], values = [], states = haStates(), entitiesOf = deviceEntitiesOf} = {}) => {
   const masked = new Set(hidden)
   const points = rows.filter(row => isYes(row.managed) && !masked.has(natureKey(row.nature))).flatMap(row => {
     const coord = planCoord(row.place)
     if (coord === null) { return [] }
     const {x, y} = coord
-    const lines = texts.flatMap(name => {
-      const text = String(row[name] ?? '').trim()
-      return DEVICE_TEXTS.find(t => t.name === name)?.split ? text.split(/\s+/) : [text]
-    }).filter(text => text !== '').map(text => ({text}))
-    if (values.length > 0) {
-      const entities = String(row.entities ?? '').split(/\s+/).filter(entity => entity !== '')
-      lines.push(...deviceValues(entities, {keys: values, from: states}))
-    }
+    const lines = texts.map(name => String(row[name] ?? '').trim()).filter(text => text !== '').map(text => ({text}))
+    if (values.length > 0) { lines.push(...deviceValues(entitiesOf(row), {keys: values, from: states})) }
     const tip = [row.label, row.title].map(text => String(text ?? '').trim()).filter(text => text !== '').join(' — ')
     const text = lines.length === 0
       ? ''
@@ -604,7 +598,8 @@ class ViewPlansBuildingHeader extends WComponent {
   attach () {
     const devices = routePlan()?.devices === undefined
       ? ''
-      : '<rc-dropdown flat icon="device" size="33" title="Dispositifs montrés et leurs détails" content="view-plans-building-devices"></rc-dropdown>'
+      : '<rc-dropdown flat icon="device" size="33" title="Dispositifs montrés et leurs détails" content="view-plans-building-devices"></rc-dropdown>' +
+        '<rc-dropdown flat icon="homesignal" size="33" title="Liaison avec Home Assistant" content="com-home-assistant-settings"></rc-dropdown>'
     this.innerHTML(`<rc-dropdown flat icon="tile" size="33" title="Couches montrées" content="view-plans-building-layers"></rc-dropdown>${devices}`)
   }
 }
@@ -618,6 +613,8 @@ WComponent.define('view-plans-building-header', ViewPlansBuildingHeader)
  *   montrés ou cachés.
  * - **Dispositifs** (action `plansBuildingDevices`, et à gauche de l'en-tête ; seulement pour un plan qui en a) : les
  *   natures montrées et les détails écrits à côté des points.
+ * - **Home Assistant** (action `haSettings`, et à gauche de l'en-tête ; un plan qui a des dispositifs) :
+ *   l'adresse du boîtier et le jeton ; la liaison s'ouvre à l'affichage du plan (`startHomeAssistant`).
  * - **Marque** : `#<univers>/plv/<x,y>` ou `#hom/pln/<x,y>` (l'icône des coordonnées d'une fiche) : la marque du
  *   fichier (`#mapmarker`), sa pointe sur ce point ; la vue défile jusqu'à elle. Sans coordonnées : pas de marque.
  * - **Couche des dispositifs** (le plan de la Domotique, `devices` de `BUILDING_PLANS`) : dessinée par SweetHome
@@ -641,7 +638,7 @@ class ViewPlansBuilding extends WComponent {
   attach () {
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="plansBuildingLayers${routePlan()?.devices === undefined ? '' : ' plansBuildingDevices'} plansUpload"></view-title>
+        <view-title actions="plansBuildingLayers${routePlan()?.devices === undefined ? '' : ' plansBuildingDevices haSettings'} plansUpload"></view-title>
         <div class="vpb-plan"></div>
       </div>`)
     this.elPlan = this.element.querySelector('.vpb-plan')
@@ -660,6 +657,7 @@ class ViewPlansBuilding extends WComponent {
     this.coord = planCoord(last)
     if (plan !== this.plan) {
       this.plan = plan
+      if (plan.devices !== undefined) { startHomeAssistant() }
       this.unobserveItems()
       const devices = plan.devices === undefined
         ? []

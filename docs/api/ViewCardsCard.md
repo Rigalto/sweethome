@@ -30,6 +30,9 @@ Une fiche, en visualisation (mode `cards-card`, chemin
 - **Compte Google** non connecté : une mention en tête (`view-cards-google`), jusqu'à la connexion.
 - **Les Livres** : la fiche d'un roman, d'un tome, d'un chapitre ou d'une scène devient le niveau courant, avec ses
   ancêtres ; celle d'un personnage, d'un lieu… d'un autre roman change le roman courant (`followCard`).
+- **Les dispositifs** (`HA_DEVICE_SCOPES`) : la section « Home Assistant » en fin de fiche (`haCardSection` :
+  l'appareil, ses entités) ; ses valeurs dans la vue `view-cards-ha`, entre la fiche et les liens, cachée ou montrée
+  par les actions `cardsHaHide` et `cardsHaShow` (item `view-cards-$-ha-visible`).
 
 ```html
 <view-cards-card></view-cards-card>
@@ -51,9 +54,11 @@ Une fiche, en visualisation (mode `cards-card`, chemin
 | événement | `cardsMoveConfirmed` | entrée |  | Le déplacement confirmé. |
 | événement | `fieldsChanged` | entrée | `{table: string, record?: string, field?: string}` | Des champs ont changé (Ricochet) : la case de la fiche. |
 | événement | `cardsFieldRefused` | entrée | `{scope: string, errors: string[]}` | Une valeur refusée par la table : le message. |
+| événement | `haStatesChanged` | entrée | `{}` | Les valeurs de Home Assistant ont changé : la section d'un dispositif. |
 | événement | `cardLabel` | sortie | `{entid: string, label: string}` | L'étiquette de la fiche affichée, quand elle change (le module Navigation la montre dans ses pages). |
 | item | `view-cards-$-text-visible` | entrée |  | `no` : les textes sont cachés. |
 | item | `view-cards-$-links-visible` | entrée |  | `no` : la liste des liens est cachée. |
+| item | `view-cards-$-ha-visible` | entrée |  | `no` : les valeurs Home Assistant d'un dispositif sont cachées. |
 | item | `view-cards-$-sort` | entrée |  | Le tri et les filtres de la liste (voir `CARD_ITEMS`) : l'ordre de « précédente » et « suivante ». |
 | item | `current-novel` | entrée/sortie |  | Les Livres : le roman courant (avec `current-tome` et `current-chapter`), changé par la fiche ouverte. |
 

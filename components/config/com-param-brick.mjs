@@ -393,6 +393,11 @@ export const novelBrickNeeds = {
 // Actions des en-têtes de vue
 // ////////////////////////////////////////////
 
+// Home Assistant : les tables des dispositifs (leurs fiches montrent leurs valeurs), et les routes où se règle la liaison
+// (le plan de la Domotique, la liste des dispositifs)
+export const HA_DEVICE_SCOPES = ['hom-dev']
+export const HA_SETTINGS_SCOPES = ['hom-pln', 'hom-dev']
+
 // toutes les actions des en-têtes de vue (<view-title actions="nom nom …">), communes ou propres à une brique ;
 // une action donne un bouton sans fond à droite de l'en-tête :
 // * 'icon', 'title' : l'icône et l'infobulle (le libellé dans le menu du téléphone)
@@ -548,6 +553,13 @@ export const viewActions = {
   // Google Drive
   plansBuildingLayers: {icon: 'tile', title: 'Couches montrées', content: 'view-plans-building-layers'},
   plansBuildingDevices: {icon: 'device', title: 'Dispositifs montrés et leurs détails', content: 'view-plans-building-devices'},
+  // la liaison avec Home Assistant : le plan de la Domotique et la liste des dispositifs
+  haSettings: {
+    icon: 'homesignal',
+    title: 'Liaison avec Home Assistant',
+    content: 'com-home-assistant-settings',
+    visible: ({route}) => HA_SETTINGS_SCOPES.includes(`${route?.universe}-${route?.brick}`)
+  },
   plansUpload: {icon: 'fileupload', title: 'Envoyer le plan (un fichier SVG) dans Google Drive', dataEvent: 'plansUpload'},
   // la brique STL : la rotation, la caméra, le choix de l'objet
   stlRotate: {icon: 'rotate', title: 'Arrêter ou démarrer la rotation de l\'objet', dataEvent: 'stlRotate'},
@@ -580,6 +592,23 @@ export const viewActions = {
     dataValue: 'yes',
     items: ['view-cards-$-links-visible'],
     visible: ({route, items}) => inList(brickHasLink, route?.brick ?? '') && items['view-cards-$-links-visible'] === 'no'
+  },
+  // la fiche d'un dispositif : cacher ou montrer la vue de ses valeurs dans Home Assistant
+  cardsHaHide: {
+    icon: 'tachometerslash',
+    title: 'Cacher les valeurs Home Assistant du dispositif',
+    dataItem: 'view-cards-$-ha-visible',
+    dataValue: 'no',
+    items: ['view-cards-$-ha-visible'],
+    visible: ({route, items}) => HA_DEVICE_SCOPES.includes(`${route?.universe}-${route?.brick}`) && items['view-cards-$-ha-visible'] !== 'no'
+  },
+  cardsHaShow: {
+    icon: 'tachometer',
+    title: 'Afficher les valeurs Home Assistant du dispositif',
+    dataItem: 'view-cards-$-ha-visible',
+    dataValue: 'yes',
+    items: ['view-cards-$-ha-visible'],
+    visible: ({route, items}) => HA_DEVICE_SCOPES.includes(`${route?.universe}-${route?.brick}`) && items['view-cards-$-ha-visible'] === 'no'
   },
   // la saisie d'une fiche : envoyer des fichiers dans son dossier Google Drive, ou des fichiers de Drive choisis dans le sélecteur de Google, copiés dans son dossier
   cardsPick: {icon: 'folderopen', title: 'Copier dans le dossier de la fiche des fichiers de Google Drive (sélecteur de Google)', dataEvent: 'cardsEditPick'},
@@ -837,7 +866,6 @@ export const validationPattern = {
   lsystemrule: /^[^=]\s*=\s*([^= ]+)$/,
   // une adresse MAC (6 paires) ou IEEE d'un dispositif Zigbee (8 paires, ou 0x et 16 chiffres comme dans Home Assistant)
   mac: /^(|([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{2}[:-]){7}[0-9A-Fa-f]{2}|0x[0-9A-Fa-f]{16})$/,
-  haEntities: /^(|[a-z0-9_]+\.[a-z0-9_]+( +[a-z0-9_]+\.[a-z0-9_]+)*)$/, // des entités de Home Assistant séparées par des espaces
   map: /^(|[0-9]{1,9},(\s?)[0-9]{1,9})$/,
   // l'étiquette d'une fiche : ni / ni \ ni # ni ? ni % (elle peut aller dans une adresse : #pot/pli/<étiquette>)
   cardLabel: /^[^/\\#?%]+$/,

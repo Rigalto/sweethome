@@ -1551,16 +1551,15 @@ export const cardBricks = {
       align: 'center',
       layout: 'short'
     }, {
-      name: 'entities',
+      name: 'haDevice',
       column: 14,
-      label: 'Entités Home Assistant',
-      tooltip: 'Les identifiants des entités du dispositif dans Home Assistant (`switch.prise_salon`…), séparés par des espaces',
+      label: 'Appareil Home Assistant',
+      tooltip: 'Le nom de l\'appareil dans Home Assistant, seulement s\'il n\'est pas retrouvé par son adresse MAC/IEEE (une prise Tuya, un volet Somfy…)',
       filtrable: true,
       visible: false,
       format: 'text',
       align: 'left',
-      layout: 'long',
-      pattern: 'haEntities'
+      layout: 'long'
     }, {
       name: 'note',
       column: 15,

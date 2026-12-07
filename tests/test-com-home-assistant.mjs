@@ -3,7 +3,7 @@
 
 import './browser-fakes.mjs'
 import {describe, assert} from '../../ricochet/tests/kernel.mjs'
-import {HA_QUANTITIES, deviceValues, entityQuantities, haStates, haText, setHaStates} from '/components/com-components/com-home-assistant.mjs'
+import {HA_QUANTITIES, deviceEntitiesOf, deviceValues, entityQuantities, haCardSection, haDeviceOf, haValuesHtml, haSocketUrl, haStates, haStatus, haText, setHaSource, setHaStates} from '/components/com-components/com-home-assistant.mjs'
 
 // des états d'exemple, comme Home Assistant les envoie : un capteur SONOFF, une prise connectée, un volet
 const STATES = [
@@ -64,4 +64,52 @@ describe('HomeAssistant — les valeurs d\'un dispositif', () => {
   assert('une prise sans pile : pas de batterie', deviceValues(['switch.prise_sapin', 'sensor.prise_sapin_power'], {keys: ['battery']}).length === 0)
   setHaStates([])
   assert('plus d\'état : plus de valeur', deviceValues(['switch.prise_sapin']).length === 0)
+})
+
+describe('HomeAssistant — l\'adresse du boîtier', () => {
+  assert('une adresse IP : le port 8123 et l\'API', haSocketUrl('192.168.1.20') === 'ws://192.168.1.20:8123/api/websocket' &&
+    haSocketUrl(' homeassistant.local ') === 'ws://homeassistant.local:8123/api/websocket')
+  assert('un port donné, une adresse complète, http(s)', haSocketUrl('192.168.1.20:8124') === 'ws://192.168.1.20:8124/api/websocket' &&
+    haSocketUrl('http://192.168.1.20:8123/') === 'ws://192.168.1.20:8123/api/websocket' && haSocketUrl('https://ha.example.org') === 'wss://ha.example.org/api/websocket' &&
+    haSocketUrl('ws://192.168.1.20:8123/api/websocket') === 'ws://192.168.1.20:8123/api/websocket')
+  assert('rien de tapé : vide', haSocketUrl('') === '' && haSocketUrl(undefined) === '')
+})
+
+describe('HomeAssistant — le rapprochement et la fiche', () => {
+  // un faux adaptateur : un capteur relié par son adresse IEEE, une prise Tuya par son nom
+  const devices = {
+    d1: {id: 'd1', name: 'SNZB-02D', name_by_user: 'Capteur salon', manufacturer: 'SONOFF', model: 'SNZB-02D'},
+    d2: {id: 'd2', name: 'Prise sapin', manufacturer: 'Tuya'}
+  }
+  const fake = status => ({
+    status,
+    states: new Map(STATES.map(state => [state.entity_id, state])),
+    deviceByAddress: address => String(address ?? '').toLowerCase().replace(/[:-]/g, '').replace(/^0x/, '') === '00124b001ca1b846' ? devices.d1 : undefined,
+    deviceByName: name => String(name ?? '').trim().toLowerCase() === 'prise sapin' ? devices.d2 : undefined,
+    deviceEntities: id => ({d1: ['sensor.salon_battery', 'sensor.salon_humidity', 'sensor.salon_lqi', 'sensor.salon_temperature'],
+      d2: ['sensor.prise_sapin_power', 'switch.prise_sapin', 'update.prise_sapin_firmware']})[id] ?? []
+  })
+  setHaSource(fake('connected'))
+  const sensor = {id: 'homdev1', mac: '00:12:4B:00:1C:A1:B8:46', haDevice: ''}
+  const plug = {id: 'homdev2', mac: '34:08:04:96:0f:11', haDevice: 'Prise sapin'}
+  const lost = {id: 'homdev3', mac: '', haDevice: ''}
+  assert('par l\'adresse MAC/IEEE, sinon par le nom ; sinon non relié', haDeviceOf(sensor) === devices.d1 && haDeviceOf(plug) === devices.d2 && haDeviceOf(lost) === undefined)
+  assert('les entités de son appareil', deviceEntitiesOf(sensor).length === 4 && deviceEntitiesOf(lost).length === 0)
+  const html = haCardSection(sensor)
+  assert('la fiche : l\'appareil, son fabricant et son modèle, ses entités ; aucune valeur', html.includes('Capteur salon') && html.includes('SONOFF SNZB-02D') &&
+    html.includes('sensor.salon_temperature') && html.includes('sensor.salon_battery') && !html.includes('data-field') && !html.includes('21,5'))
+  const values = haValuesHtml(sensor)
+  assert('les valeurs : les grandeurs colorées, avec leur adresse', values.includes('<span data-field="ha/sensor.salon_temperature/state">21,5\u00a0°C</span>') &&
+    values.includes('class="ha-warning">15\u00a0%</span>') && values.indexOf('Température') < values.indexOf('Batterie') && !values.includes('ha-title'))
+  const other = haValuesHtml(plug)
+  assert('… puis les autres entités, telles quelles', other.includes('ha-raw') && other.includes('update.prise_sapin_firmware') && other.includes('>off<') &&
+    other.indexOf('Puissance') < other.indexOf('update.prise_sapin_firmware'))
+  assert('… non relié : les valeurs aussi', haValuesHtml(lost).includes('non relié'))
+  assert('… non relié : ce qu\'il faut renseigner', haCardSection(lost).includes('non relié'))
+  setHaSource(fake('unauthorized'))
+  assert('la liaison : son état ; le jeton refusé dit dans la fiche', haStatus() === 'unauthorized' && haCardSection(sensor).includes('refuse le jeton'))
+  setHaSource({...fake('unset')})
+  assert('… non configuré', haCardSection(sensor).includes('pas configuré'))
+  setHaStates([])
+  assert('des états d\'exemple : sans registre, rien de relié', haStatus() === 'example' && haDeviceOf(sensor) === undefined && haStates().size === 0)
 })

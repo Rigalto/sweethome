@@ -1,6 +1,6 @@
 # API
 
-199 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+201 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -36,6 +36,7 @@
 | [com-home-assistant](com-home-assistant.module.md) | module |  |
 | [com-novels](com-novels.module.md) | module |  |
 | [ComCardsController](ComCardsController.md) | classe | `WController` |
+| [ComHomeAssistantSettings](ComHomeAssistantSettings.md) | classe | `WComponent` |
 
 ## config
 
@@ -199,6 +200,7 @@
 | [ViewCardsEdit](ViewCardsEdit.md) | classe | `WComponent` |
 | [ViewCardsFiltersController](ViewCardsFiltersController.md) | classe | `WController` |
 | [ViewCardsGoogle](ViewCardsGoogle.md) | classe | `WComponent` |
+| [ViewCardsHa](ViewCardsHa.md) | classe | `WComponent` |
 | [ViewCardsHeader](ViewCardsHeader.md) | classe | `WComponent` |
 | [ViewConfig](ViewConfig.md) | classe | `WComponent` |
 | [ViewConfigHeader](ViewConfigHeader.md) | classe | `WComponent` |

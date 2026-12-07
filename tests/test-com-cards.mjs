@@ -523,7 +523,7 @@ describe('Cards — les dispositifs (Domotique)', () => {
   const dev = brickFields('dev')
   const of = name => dev.find(f => f.name === name)
   assert('les champs ; la recherche', dev.map(f => f.name).join() ===
-    'id,created,changed,label,group,title,nature,protocol,room,mac,ip,place,managed,entities,note,files,links,terms' &&
+    'id,created,changed,label,group,title,nature,protocol,room,mac,ip,place,managed,haDevice,note,files,links,terms' &&
     isCardScope('hom', 'dev') && cardBricks.dev.sort === 'label' && cardBricks.dev.textsInSheet === true)
   assert('l\'intitulé en long ; nature, protocole, pièce : des énumérés libres', of('title').layout === 'long' &&
     ['nature', 'protocol', 'room'].every(name => of(name).kind === 'enum' && !of(name).fixed))
@@ -535,8 +535,8 @@ describe('Cards — les dispositifs (Domotique)', () => {
   assert('adresse IEEE (Zigbee) : 8 paires, ou 0x et 16 chiffres', of('mac').label === 'Adresse MAC/IEEE' &&
     ok({mac: '00:12:4b:00:1c:a1:b8:46'}) && ok({mac: '00-12-4B-00-1C-A1-B8-46'}) && ok({mac: '0x00124b001ca1b846'}) &&
     !ok({mac: '00:12:4b:00:1c:a1:b8'}) && !ok({mac: '0x00124b001ca1b84'}) && !ok({mac: '00124b001ca1b846'}))
-  assert('les entités de Home Assistant : séparées par des espaces', ok({entities: 'switch.prise_salon sensor.prise_salon_power'}) && ok({entities: ''}) &&
-    !ok({entities: 'switch'}) && !ok({entities: 'Switch.Salon'}) && !ok({entities: 'switch.a,sensor.b'}))
+  assert('l\'appareil de Home Assistant : son nom, un texte libre', of('haDevice').label === 'Appareil Home Assistant' && of('haDevice').pattern === undefined &&
+    ok({haDevice: 'Prise salon (Tuya)'}) && ok({haDevice: ''}))
   assert('la note : la dernière de la fiche', of('note').kind === 'textarea' && dev.filter(f => f.cardable && f.layout !== 'none').at(-1).name === 'note')
 })
 

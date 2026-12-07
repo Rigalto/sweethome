@@ -81,7 +81,7 @@ describe('Plans — les dispositifs sur le plan de la Domotique', () => {
   assert('le plan de la Domotique a ses dispositifs, pas celui de l\'Inventaire', BUILDING_PLANS['hom-pln'].devices === 'hom-dev' && BUILDING_PLANS['inv-plv'].devices === undefined)
   assert('les items : la couche, un texte, les natures cachées ; PC ou téléphone', devicesItem('', false) === 'view-plans-$-pc-devices' &&
     devicesItem('label', true) === 'view-plans-$-phone-devices-label' && devicesItem('hidden', false) === 'view-plans-$-pc-devices-hidden')
-  assert('les textes : l\'étiquette seule par défaut', DEVICE_TEXTS.map(t => `${t.name}:${t.shown}`).join() === 'label:true,title:false,ip:false,mac:false,protocol:false,entities:false')
+  assert('les textes : l\'étiquette seule par défaut', DEVICE_TEXTS.map(t => `${t.name}:${t.shown}`).join() === 'label:true,title:false,ip:false,mac:false,protocol:false,haDevice:false')
   const rows = [
     {id: 'homdeva', label: 'N-NAS', title: 'NAS <D-LINK>', ip: '192.168.1.14', nature: 'Stockage', place: '900,620', managed: 'yes'},
     {id: 'homdevb', label: 'P-SAPIN', title: 'Prise du sapin', nature: 'Actionneur', place: '100,200', managed: 'no'},
@@ -98,20 +98,22 @@ describe('Plans — les dispositifs sur le plan de la Domotique', () => {
   assert('plusieurs textes : un par ligne ; un texte vide sauté', more.includes('<tspan x="913">N-NAS</tspan><tspan x="913" dy="1.15em">192.168.1.14</tspan></text>') &&
     more.includes('<tspan x="313">T-SALON</tspan></text>'))
   assert('aucun texte : le point seul', !devicesSvg(rows, {texts: []}).includes('<text'))
-  const zigbee = devicesSvg([{id: 'homdevz', label: 'Z-PRISE', mac: '0x00124b001ca1b846', entities: 'switch.prise  sensor.prise_power', place: '50,60', managed: 'yes'}], {texts: ['label', 'mac', 'entities']})
-  assert('l\'adresse IEEE ; les entités de Home Assistant : une par ligne', zigbee.includes('<tspan x="63" dy="1.15em">0x00124b001ca1b846</tspan>') &&
-    zigbee.includes('<tspan x="63" dy="1.15em">switch.prise</tspan><tspan x="63" dy="1.15em">sensor.prise_power</tspan></text>'))
+  const zigbee = devicesSvg([{id: 'homdevz', label: 'Z-PRISE', mac: '0x00124b001ca1b846', haDevice: 'Prise salon', place: '50,60', managed: 'yes'}], {texts: ['label', 'mac', 'haDevice']})
+  assert('l\'adresse IEEE ; l\'appareil de Home Assistant', zigbee.includes('<tspan x="63" dy="1.15em">0x00124b001ca1b846</tspan>') &&
+    zigbee.includes('<tspan x="63" dy="1.15em">Prise salon</tspan></text>'))
   const masked = devicesSvg(rows, {hidden: ['capteur', '-']})
   assert('les natures cachées (leurs clés ; « - » : sans nature)', !masked.includes('homdevd') && !masked.includes('homdeve') && masked.includes('homdeva'))
   assert('la clé d\'une nature : repliée ; vide : « - »', natureKey(' Capteur ') === 'capteur' && natureKey('') === '-' && natureKey(undefined) === '-')
   const states = new Map([
     ['sensor.t_temperature', {entity_id: 'sensor.t_temperature', state: '21.46', attributes: {device_class: 'temperature', unit_of_measurement: '°C'}}],
     ['sensor.t_battery', {entity_id: 'sensor.t_battery', state: '8', attributes: {device_class: 'battery', unit_of_measurement: '%'}}]])
-  const sensor = [{id: 'homdevt', label: 'T-SALON', entities: 'sensor.t_temperature sensor.t_battery', place: '100,100', managed: 'yes'}]
-  const shown = devicesSvg(sensor, {texts: ['label'], values: ['temperature', 'battery'], states})
+  const sensor = [{id: 'homdevt', label: 'T-SALON', mac: '0x00124b001ca1b846', place: '100,100', managed: 'yes'}]
+  const entitiesOf = row => row.mac === '0x00124b001ca1b846' ? ['sensor.t_temperature', 'sensor.t_battery'] : []
+  const shown = devicesSvg(sensor, {texts: ['label'], values: ['temperature', 'battery'], states, entitiesOf})
   assert('les valeurs de Home Assistant : une ligne chacune, après les champs ; leur adresse ; leur tonalité', shown.includes(
     '<tspan x="113">T-SALON</tspan><tspan x="113" dy="1.15em" data-field="ha/sensor.t_temperature/state">21,5 °C</tspan>' +
     '<tspan x="113" dy="1.15em" class="ha-danger" data-field="ha/sensor.t_battery/state">8 %</tspan>'))
-  assert('… seulement les grandeurs cochées ; aucune : aucune valeur', !devicesSvg(sensor, {values: ['battery'], states}).includes('°C') &&
-    !devicesSvg(sensor, {states}).includes('data-field'))
+  assert('… seulement les grandeurs cochées ; aucune : aucune valeur', !devicesSvg(sensor, {values: ['battery'], states, entitiesOf}).includes('°C') &&
+    !devicesSvg(sensor, {states, entitiesOf}).includes('data-field'))
+  assert('… un dispositif non relié : aucune valeur', !devicesSvg(sensor, {values: ['temperature'], states}).includes('data-field'))
 })
