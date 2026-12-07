@@ -9,7 +9,7 @@ lu une fois par page, `readPlan`), à la largeur de la vue ; la page défile ver
   montrés ou cachés.
 - **Dispositifs** (action `plansBuildingDevices`, et à gauche de l'en-tête ; seulement pour un plan qui en a) : les
   natures montrées et les détails écrits à côté des points.
-- **Home Assistant** (action `haSettings`, et à gauche de l'en-tête ; un plan qui a des dispositifs) :
+- **Home Assistant** (action `haSettings`, la première ; et à gauche de l'en-tête ; un plan qui a des dispositifs) :
   l'adresse du boîtier et le jeton ; la liaison s'ouvre à l'affichage du plan (`startHomeAssistant`).
 - **Marque** : `#<univers>/plv/<x,y>` ou `#hom/pln/<x,y>` (l'icône des coordonnées d'une fiche) : la marque du
   fichier (`#mapmarker`), sa pointe sur ce point ; la vue défile jusqu'à elle. Sans coordonnées : pas de marque.

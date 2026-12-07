@@ -71,6 +71,7 @@ const dataAttribute = key => key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)
  * ```
  *
  * @attr {string} [brick] - Brique de l'icône.
+ * @attr {string} [icon] - Icône, à la place de celle de la brique.
  * @attr {string} [label] - Titre.
  * @attr {number} [displayed] - Nombre de lignes affichées.
  * @attr {number} [total] - Nombre total de lignes.
@@ -79,7 +80,7 @@ const dataAttribute = key => key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)
  * @listens routeChanged - La brique et les actions visibles en dépendent.
  */
 export class ViewTitle extends WComponent {
-  static observedAttributes = ['brick', 'label', 'displayed', 'total', 'actions', 'disabled']
+  static observedAttributes = ['brick', 'icon', 'label', 'displayed', 'total', 'actions', 'disabled']
   static display = 'flex'
 
   attach () {
@@ -114,6 +115,8 @@ export class ViewTitle extends WComponent {
 
   brickChanged () { this.#heading() }
 
+  iconChanged () { this.#heading() }
+
   labelChanged () { this.#heading() }
 
   displayedChanged () { this.#count() }
@@ -140,8 +143,9 @@ export class ViewTitle extends WComponent {
   // l'icône et le titre, d'après les attributs ou la brique de la route
   #heading () {
     const brick = this.element.getAttribute('brick') ?? this.route?.brick
-    if (brick === undefined) { return }
-    this.elIcon.setAttribute('icon', universBricksIcon[brick] ?? '')
+    const icon = this.element.getAttribute('icon')
+    if (brick === undefined && icon === null) { return }
+    this.elIcon.setAttribute('icon', icon ?? universBricksIcon[brick] ?? '')
     this.elLabel.textContent = this.element.getAttribute('label') ?? paramText.viewUpperSingularLong[brick] ?? ''
   }
 

@@ -325,7 +325,7 @@ export class ViewCards extends WComponent {
       </rc-dialog>`
       : /* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="cardsEnums cardsColumns cardsFilter haSettings" disabled></view-title>
+        <view-title actions="haSettings cardsEnums cardsColumns cardsFilter" disabled></view-title>
         <view-cards-google>Compte Google non connecté : la liste vient de la copie de ce navigateur, sans les changements faits
           ailleurs ; elle sera relue dans Google Drive dès la connexion (icône en haut à droite).</view-cards-google>
         <div class="vc-state" hidden></div>
@@ -1082,7 +1082,7 @@ view-cards-card rc-floating-group[name="cards-card"] { --rc-floating: light-dark
 `, {name: 'view-cards-card'})
 
 css(/* css */ `
-view-cards-ha { display: block; }
+view-cards-ha { margin-top: var(--spacing-4, 1rem); }
 view-cards-ha .vch-values { padding: .5rem 1rem; }
 `)
 
@@ -1097,7 +1097,7 @@ export class ViewCardsHa extends WComponent {
   attach () {
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title label="Valeurs Home Assistant"></view-title>
+        <view-title icon="tachometer" label="Valeurs Home Assistant"></view-title>
         <div class="vch-values"></div>
       </div>`)
     this.elValues = this.element.querySelector('.vch-values')

@@ -613,7 +613,7 @@ WComponent.define('view-plans-building-header', ViewPlansBuildingHeader)
  *   montrés ou cachés.
  * - **Dispositifs** (action `plansBuildingDevices`, et à gauche de l'en-tête ; seulement pour un plan qui en a) : les
  *   natures montrées et les détails écrits à côté des points.
- * - **Home Assistant** (action `haSettings`, et à gauche de l'en-tête ; un plan qui a des dispositifs) :
+ * - **Home Assistant** (action `haSettings`, la première ; et à gauche de l'en-tête ; un plan qui a des dispositifs) :
  *   l'adresse du boîtier et le jeton ; la liaison s'ouvre à l'affichage du plan (`startHomeAssistant`).
  * - **Marque** : `#<univers>/plv/<x,y>` ou `#hom/pln/<x,y>` (l'icône des coordonnées d'une fiche) : la marque du
  *   fichier (`#mapmarker`), sa pointe sur ce point ; la vue défile jusqu'à elle. Sans coordonnées : pas de marque.
@@ -638,7 +638,7 @@ class ViewPlansBuilding extends WComponent {
   attach () {
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="plansBuildingLayers${routePlan()?.devices === undefined ? '' : ' plansBuildingDevices haSettings'} plansUpload"></view-title>
+        <view-title actions="${routePlan()?.devices === undefined ? 'plansBuildingLayers' : 'haSettings plansBuildingLayers plansBuildingDevices'} plansUpload"></view-title>
         <div class="vpb-plan"></div>
       </div>`)
     this.elPlan = this.element.querySelector('.vpb-plan')

@@ -39,6 +39,7 @@ les mêmes coins arrondis (le contenu ne porte pas d'ombre). La police est celle
 | Type | Nom | Sens | Contenu | Description |
 | --- | --- | --- | --- | --- |
 | attribut | `brick` | entrée | `string` | Brique de l'icône. |
+| attribut | `icon` | entrée | `string` | Icône, à la place de celle de la brique. |
 | attribut | `label` | entrée | `string` | Titre. |
 | attribut | `displayed` | entrée | `number` | Nombre de lignes affichées. |
 | attribut | `total` | entrée | `number` | Nombre total de lignes. |
