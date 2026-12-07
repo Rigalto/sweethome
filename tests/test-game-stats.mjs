@@ -4,7 +4,8 @@
 import './browser-fakes.mjs'
 import {describe, assert} from '../../ricochet/tests/kernel.mjs'
 import {bus} from 'ricochet/core/bus.mjs'
-import {GAME_STATS, freeKey, gameStats, statsColumns, statsRow} from '/components/game-components/game-stats.mjs'
+import {GAME_STATS, MAX_DURATION, categoryOf, formatEnd, formatScore, freeKey, gameCategories, gameRecords, gameStats, gameSummary, isLong, periodRows, playBars,
+  scoreBars, scoredRows, statsColumns, statsRow} from '/components/game-components/game-stats.mjs'
 
 const ended = (game, more = {}) => ({game, outcome: 'won', score: 42, duration: 42.4, at: '2026-12-07T15:02:31', device: 'pc', details: {}, ...more})
 
@@ -23,6 +24,42 @@ describe('Statistiques — les lignes', () => {
   assert('non valable : jeu, résultat, date ou durée', [ended('chess'), ended('wordle', {outcome: 'draw'}), ended('wordle', {at: ''}), ended('wordle', {duration: null}), null]
     .every(event => statsRow(event) === null))
   assert('la clé : la date, puis -2, -3', freeKey('a', new Set()) === 'a' && freeKey('a', new Set(['a'])) === 'a-2' && freeKey('a', new Set(['a', 'a-2'])) === 'a-3')
+})
+
+// des lignes du tableur, comme les donne DriveSheet
+const line = (fin, résultat, score, durée, more = {}) => ({Fin: fin, Résultat: résultat, Score: score, Durée: durée, Appareil: 'PC', ...more})
+
+describe('Statistiques — les calculs de la vue', () => {
+  const mines = [
+    line('2026-12-01T10:00:00', 'gagnée', 120, 120, {Niveau: 'expert'}),
+    line('2026-12-01T11:00:00', 'perdue', '', 30, {Niveau: 'débutant'}),
+    line('2026-12-03T09:00:00', 'gagnée', 40, 40, {Niveau: 'débutant'}),
+    line('2026-12-05T09:00:00', 'abandonnée', '', MAX_DURATION + 1, {Niveau: 'débutant'}),
+    line('2026-12-06T09:00:00', 'gagnée', 35, 35, {Niveau: 'intermédiaire', Appareil: 'téléphone'})
+  ]
+  const summary = gameSummary(mines, 'mines')
+  assert('le résumé : par résultat ; la partie trop longue écartée des temps', summary.count === 5 && summary.won === 3 && summary.lost === 1 &&
+    summary.abandoned === 1 && summary.time === 225 && summary.average === 65 && summary.excluded === 1 && summary.last === '2026-12-06T09:00:00')
+  assert('… sans partie : zéros, pas de moyenne', gameSummary([], 'mines').count === 0 && Number.isNaN(gameSummary([], 'mines').average))
+  assert('trop longue : au-delà de 2 h', isLong(mines[3], 'mines') && !isLong(mines[0], 'mines'))
+  assert('les catégories : niveau · appareil, dans l\'ordre des niveaux', gameCategories(mines, 'mines').join('|') === 'débutant · PC|intermédiaire · téléphone|expert · PC' &&
+    categoryOf(mines[4], 'mines') === 'intermédiaire · téléphone' && gameCategories(mines, 'wordle').length === 0)
+  assert('… des tailles : dans l\'ordre des nombres', gameCategories([line('a', 'gagnée', 1, 1, {Taille: 10}), line('b', 'gagnée', 1, 1, {Taille: 6})], 'takuzu').join() === '6,10')
+  assert('les scores : un temps, gagnées seulement, pas les écartées', scoredRows(mines, 'mines').map(r => r.Score).join() === '120,40,35')
+  assert('… les meilleurs : le plus petit d\'abord', gameRecords(mines, 'mines', 2).map(r => r.Score).join() === '35,40')
+  const arcade = [line('2026-12-01T10:00:00', 'perdue', 500, 60), line('2026-12-02T10:00:00', 'abandonnée', 900, 90), line('2026-12-03T10:00:00', 'perdue', 500, 40)]
+  assert('… des points : toutes les parties, le plus grand d\'abord, à égalité la plus courte', gameRecords(arcade, 'asteroids').map(r => r.Durée).join() === '90,40,60')
+  const bars = scoreBars(mines, 'mines')
+  assert('les barres des scores : dans l\'ordre, le mois marqué au début', bars.map(b => b.value).join() === '120,40,35' && bars[0].mark === 'déc. 2026' && bars[1].mark === undefined &&
+    bars[2].title === '06/12/2026 09:00 : 0:35')
+  const play = playBars({mines, asteroids: arcade}, '2026-12-07')
+  assert('le temps par jour : de la première partie à aujourd\'hui, en minutes, sans les écartées', play.length === 7 &&
+    play.map(b => b.value).join() === '4,2,1,0,0,1,0' && play[0].mark === 'déc. 2026')
+  assert('… aucune partie : aucune barre', playBars({mines: []}, '2026-12-07').length === 0)
+  assert('la période : 30 jours, aujourd\'hui compris', periodRows([line('2026-11-08T23:59:59', 'perdue', '', 1), line('2026-11-07T10:00:00', 'perdue', '', 1)], 'month', '2026-12-07').length === 1 &&
+    periodRows(mines, 'all', '2026-12-07').length === 5)
+  assert('les textes : une fin, un temps, des essais, des points', formatEnd('2026-12-07T15:02:31-2') === '07/12/2026 15:02' && formatScore(65, 'sudoku') === '1:05' &&
+    formatScore(1, 'wordle') === '1 essai' && formatScore(4, 'wordle') === '4 essais' && formatScore('', 'wordle') === '' && formatScore(12340, 'breakout').replace(/\s/g, ' ') === '12 340')
 })
 
 // un onglet factice : la copie locale, le tableur de Drive (null : pas de tableur), les lignes en attente
@@ -70,3 +107,4 @@ describe('Statistiques — le contrôleur', async () => {
   bus.emit('gameEnded', ended('takuzu', {at: '2026-12-07T16:00:00'}))
   assert('… lu une seule fois par session', (await gameStats.rows('takuzu')).length === 2 && drive.pulls === pulls)
 })
+
