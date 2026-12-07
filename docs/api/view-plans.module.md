@@ -28,7 +28,7 @@ Google Drive (`BUILDING_PLANS`). Les fonctions communes aux plans y sont.
 | `devicesItem` | function | Les items de la couche Dispositifs (`$` : l'univers et la brique de la route), propres au PC ou au téléphone : un texte écrit (`view-plans-$-pc-devices-label`…, selon `DEVICE_TEXTS`), et les natures cachées (`view-plans-$-pc-devices-hidden` : les clés des natures, `natureKey`, séparées par `\|`). Un dispositif est montré si sa nature n'est pas cachée : toutes cachées, la couche est vide. |
 | `natureKey` | function | La clé d'une nature dans l'item des natures cachées : la nature repliée (`fold`) ; `-` pour un dispositif sans nature (une clé vide se perdrait dans la liste `a\|b`). |
 | `deviceNatures` | function | Les natures des dispositifs gérés : sans doublon (sans tenir compte des majuscules ni des accents), triées ; `''` : sans nature. |
-| `devicesSvg` | function | La couche Dispositifs d'un plan : un groupe `<g class="vpb-devices">`, un point par dispositif géré qui a des coordonnées et dont la nature n'est pas cachée, avec les textes choisis à sa droite (un par ligne) ; son étiquette et son intitulé dans l'infobulle. Un dispositif non géré est ignoré. |
+| `devicesSvg` | const | La couche Dispositifs d'un plan : un groupe `<g class="vpb-devices">`, un point par dispositif géré qui a des coordonnées et dont la nature n'est pas cachée, avec les textes choisis à sa droite (un par ligne) ; son étiquette et son intitulé dans l'infobulle. Un dispositif non géré est ignoré. |
 
 ## Détails
 
@@ -149,7 +149,7 @@ sans nature.
 
 **Renvoie** `string[]` 
 
-### devicesSvg()
+### devicesSvg
 
 La couche Dispositifs d'un plan : un groupe `<g class="vpb-devices">`, un point par dispositif géré qui a des
 coordonnées et dont la nature n'est pas cachée, avec les textes choisis à sa droite (un par ligne) ; son étiquette
@@ -158,6 +158,6 @@ et son intitulé dans l'infobulle. Un dispositif non géré est ignoré.
 | Paramètre | Type | Description |
 | --- | --- | --- |
 | `rows` | object[] | Les fiches des dispositifs. |
-| `options` | {texts?: string[], hidden?: string[]} | Les champs écrits (`DEVICE_TEXTS`), les natures cachées (leurs clés, `natureKey`). |
+| `options` | {texts?: string[], hidden?: string[], values?: string[], states?: Map<string, object>} | Les champs écrits (`DEVICE_TEXTS`), les natures cachées (leurs clés, `natureKey`), les grandeurs de Home Assistant écrites (`HA_QUANTITIES`, d'après les entités du champ `entities` : une ligne par valeur, colorée selon sa tonalité, avec son adresse en `data-field`), les états (par défaut : ceux connus, `haStates`). |
 
 **Renvoie** `string` Le SVG du groupe.

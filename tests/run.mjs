@@ -59,6 +59,7 @@ const REGISTRY = [
   {name: 'Apidoc', file: './test-view-apidoc.mjs'},
   {name: 'Cards', file: './test-com-cards.mjs'},
   {name: 'Plans', file: './test-view-plans.mjs'},
+  {name: 'HomeAssistant', file: './test-com-home-assistant.mjs'},
   {name: 'STL', file: './test-view-stl.mjs'},
   {name: 'Tâches', file: './test-view-tasks.mjs'},
   {name: 'Recherche', file: './test-app-search.mjs'},

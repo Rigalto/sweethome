@@ -104,4 +104,14 @@ describe('Plans — les dispositifs sur le plan de la Domotique', () => {
   const masked = devicesSvg(rows, {hidden: ['capteur', '-']})
   assert('les natures cachées (leurs clés ; « - » : sans nature)', !masked.includes('homdevd') && !masked.includes('homdeve') && masked.includes('homdeva'))
   assert('la clé d\'une nature : repliée ; vide : « - »', natureKey(' Capteur ') === 'capteur' && natureKey('') === '-' && natureKey(undefined) === '-')
+  const states = new Map([
+    ['sensor.t_temperature', {entity_id: 'sensor.t_temperature', state: '21.46', attributes: {device_class: 'temperature', unit_of_measurement: '°C'}}],
+    ['sensor.t_battery', {entity_id: 'sensor.t_battery', state: '8', attributes: {device_class: 'battery', unit_of_measurement: '%'}}]])
+  const sensor = [{id: 'homdevt', label: 'T-SALON', entities: 'sensor.t_temperature sensor.t_battery', place: '100,100', managed: 'yes'}]
+  const shown = devicesSvg(sensor, {texts: ['label'], values: ['temperature', 'battery'], states})
+  assert('les valeurs de Home Assistant : une ligne chacune, après les champs ; leur adresse ; leur tonalité', shown.includes(
+    '<tspan x="113">T-SALON</tspan><tspan x="113" dy="1.15em" data-field="ha/sensor.t_temperature/state">21,5 °C</tspan>' +
+    '<tspan x="113" dy="1.15em" class="ha-danger" data-field="ha/sensor.t_battery/state">8 %</tspan>'))
+  assert('… seulement les grandeurs cochées ; aucune : aucune valeur', !devicesSvg(sensor, {values: ['battery'], states}).includes('°C') &&
+    !devicesSvg(sensor, {states}).includes('data-field'))
 })

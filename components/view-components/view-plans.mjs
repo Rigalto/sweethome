@@ -4,6 +4,7 @@ import {googleAccount} from 'ricochet/adapters/google.mjs'
 import {cardScopes} from '/components/config/com-param-fields.mjs'
 import {validationPattern} from '/components/config/com-param-brick.mjs'
 import {cardTable, fold, isYes, openCards, readPlan, sendPlan} from '/components/com-components/com-cards.mjs'
+import {HA_QUANTITIES, deviceValues, haStates} from '/components/com-components/com-home-assistant.mjs'
 import '/components/view-components/view-shared.mjs'
 
 /**
@@ -440,11 +441,13 @@ export const deviceNatures = rows => {
  * coordonnées et dont la nature n'est pas cachée, avec les textes choisis à sa droite (un par ligne) ; son étiquette
  * et son intitulé dans l'infobulle. Un dispositif non géré est ignoré.
  * @param {object[]} rows - Les fiches des dispositifs.
- * @param {{texts?: string[], hidden?: string[]}} [options] - Les champs écrits (`DEVICE_TEXTS`), les natures cachées
- *   (leurs clés, `natureKey`).
+ * @param {{texts?: string[], hidden?: string[], values?: string[], states?: Map<string, object>}} [options] - Les champs
+ *   écrits (`DEVICE_TEXTS`), les natures cachées (leurs clés, `natureKey`), les grandeurs de Home Assistant écrites
+ *   (`HA_QUANTITIES`, d'après les entités du champ `entities` : une ligne par valeur, colorée selon sa tonalité, avec
+ *   son adresse en `data-field`), les états (par défaut : ceux connus, `haStates`).
  * @returns {string} Le SVG du groupe.
  */
-export const devicesSvg = (rows, {texts = ['label'], hidden = []} = {}) => {
+export const devicesSvg = (rows, {texts = ['label'], hidden = [], values = [], states = haStates()} = {}) => {
   const masked = new Set(hidden)
   const points = rows.filter(row => isYes(row.managed) && !masked.has(natureKey(row.nature))).flatMap(row => {
     const coord = planCoord(row.place)
@@ -453,11 +456,16 @@ export const devicesSvg = (rows, {texts = ['label'], hidden = []} = {}) => {
     const lines = texts.flatMap(name => {
       const text = String(row[name] ?? '').trim()
       return DEVICE_TEXTS.find(t => t.name === name)?.split ? text.split(/\s+/) : [text]
-    }).filter(text => text !== '')
+    }).filter(text => text !== '').map(text => ({text}))
+    if (values.length > 0) {
+      const entities = String(row.entities ?? '').split(/\s+/).filter(entity => entity !== '')
+      lines.push(...deviceValues(entities, {keys: values, from: states}))
+    }
     const tip = [row.label, row.title].map(text => String(text ?? '').trim()).filter(text => text !== '').join(' — ')
     const text = lines.length === 0
       ? ''
-      : `<text x="${x + 13}" y="${y + 6}">${lines.map((line, index) => `<tspan x="${x + 13}"${index === 0 ? '' : ' dy="1.15em"'}>${escapeHtml(line)}</tspan>`).join('')}</text>`
+      : `<text x="${x + 13}" y="${y + 6}">${lines.map(({text, tone, field}, index) => `<tspan x="${x + 13}"${index === 0 ? '' : ' dy="1.15em"'}${
+        tone ? ` class="ha-${tone}"` : ''}${field ? ` data-field="${escapeHtml(field)}"` : ''}>${escapeHtml(text)}</tspan>`).join('')}</text>`
     return [`<g class="vpb-device" data-id="${escapeHtml(row.id)}"><title>${escapeHtml(tip)}</title><circle cx="${x}" cy="${y}" r="9"/>${text}</g>`]
   })
   return `<g class="vpb-devices" xmlns="http://www.w3.org/2000/svg">${points.join('')}</g>`
@@ -485,6 +493,12 @@ view-plans-building .vpb-device { cursor: pointer; }
 view-plans-building .vpb-device circle { fill: #e65100; stroke: white; stroke-width: 2; }
 view-plans-building .vpb-device text { fill: #0d3c61; stroke: white; stroke-width: 3px; paint-order: stroke; font: bold 17px Arial, sans-serif; }
 @media (hover: hover) { view-plans-building .vpb-device:hover circle { fill: #ff9800; } }
+/* les tonalités des valeurs : des couleurs fixes, comme le reste du plan (un dessin clair, de jour comme de nuit) */
+view-plans-building .vpb-device .ha-danger { fill: #c62828; }
+view-plans-building .vpb-device .ha-warning { fill: #b45309; }
+view-plans-building .vpb-device .ha-success { fill: #2e7d32; }
+view-plans-building .vpb-device .ha-info { fill: #0277bd; }
+view-plans-building .vpb-device .ha-muted { fill: #6b7280; font-weight: normal; }
 view-plans-building-layers { display: grid; gap: .2rem; padding: .3rem .5rem; }
 `)
 
@@ -504,7 +518,7 @@ class ViewPlansBuildingLayers extends WComponent {
 WComponent.define('view-plans-building-layers', ViewPlansBuildingLayers)
 
 css(/* css */ `
-view-plans-building-devices { display: grid; grid-template-columns: max-content max-content; gap: .6rem 1.5rem;
+view-plans-building-devices { display: grid; grid-template-columns: max-content max-content max-content; gap: .6rem 1.5rem;
   padding: .3rem .5rem; }
 @media (max-width: 30rem) { view-plans-building-devices { grid-template-columns: max-content; } }
 view-plans-building-devices .vpd-column { display: grid; gap: .2rem; align-content: start; }
@@ -513,13 +527,16 @@ view-plans-building-devices .vpd-all { display: flex; gap: .3rem; align-items: c
 `)
 
 /**
- * Le menu des dispositifs du plan d'un logement qui en a (`devices` de `BUILDING_PLANS`), en deux colonnes (l'une
+ * Le menu des dispositifs du plan d'un logement qui en a (`devices` de `BUILDING_PLANS`), en trois colonnes (l'une
  * sous l'autre sur un écran étroit) ; dans le bandeau de la vue (action `plansBuildingDevices`) et à gauche de
  * l'en-tête.
  *
  * - **Montrés** : une case par nature des dispositifs gérés (`deviceNatures`), qui émet `plansNature` ; « Tous » et
  *   « Aucun » (`plansNatureAll`) les règlent d'un coup. Un dispositif est montré si sa nature est cochée.
- * - **Détails** : les textes écrits à côté de chaque point (`DEVICE_TEXTS`), chacun son item (`devicesItem`).
+ * - **Détails** : les champs de la fiche écrits à côté de chaque point (`DEVICE_TEXTS`), chacun son item
+ *   (`devicesItem`).
+ * - **Valeurs (Home Assistant)** : les grandeurs écrites sous les détails (`HA_QUANTITIES`, aucune par défaut), une
+ *   ligne par valeur, chacune son item.
  *
  * @listens {{scope: string}} cardsChanged - La table des dispositifs a changé : les natures sont refaites.
  * @fires {{nature: string, value: string}} plansNature - Une nature montrée (`yes`) ou cachée (`no`).
@@ -557,6 +574,7 @@ class ViewPlansBuildingDevices extends WComponent {
     const shown = natures.map(nature => box(`data-event="plansNature" data-param="${escapeHtml(JSON.stringify({nature: natureKey(nature)}))}"`,
       nature === '' ? '(sans nature)' : nature, !this.hidden.includes(natureKey(nature))))
     const details = DEVICE_TEXTS.map(({name, label, shown}) => box(`data-item="${escapeHtml(devicesItem(name))}"`, label, shown))
+    const values = HA_QUANTITIES.map(({key, label}) => box(`data-item="${escapeHtml(devicesItem(key))}"`, label, false))
     this.innerHTML(/* html */ `
       <div class="vpd-column vpd-shown">
         <div class="vpd-title">Montrés</div>
@@ -566,6 +584,10 @@ class ViewPlansBuildingDevices extends WComponent {
       <div class="vpd-column vpd-details">
         <div class="vpd-title">Détails</div>
         ${details.join('')}
+      </div>
+      <div class="vpd-column vpd-values">
+        <div class="vpd-title">Valeurs (Home Assistant)</div>
+        ${values.join('')}
       </div>`)
   }
 }
@@ -611,6 +633,7 @@ WComponent.define('view-plans-building-header', ViewPlansBuildingHeader)
  * @listens {{scope: string}} cardsChanged - La table des dispositifs a changé : la couche est redessinée.
  * @listens {{nature: string, value: string}} plansNature - Une nature des dispositifs montrée ou cachée (le menu).
  * @listens {{value: string}} plansNatureAll - Toutes les natures montrées (`yes`) ou cachées (`no`).
+ * @listens {{}} haStatesChanged - Les valeurs de Home Assistant ont changé : la couche des dispositifs est redessinée.
  * @item {in} view-plans-$-pc-wall - Une couche montrée (un item par couche, `-pc-` ou `-phone-`, voir `layerItem`).
  * @item {inout} view-plans-$-pc-devices-hidden - Les natures cachées, et les textes écrits (voir `devicesItem`).
  */
@@ -626,7 +649,7 @@ class ViewPlansBuilding extends WComponent {
     this.coord = null // les coordonnées de la marque
     this.items = {}
     this.observeDom(this.elPlan, 'click', 'planClicked')
-    this.listen(['routeChanged', 'plansUpload', 'googleConnected', 'cardsChanged', 'plansNature', 'plansNatureAll'])
+    this.listen(['routeChanged', 'plansUpload', 'googleConnected', 'cardsChanged', 'plansNature', 'plansNatureAll', 'haStatesChanged'])
   }
 
   routeChangedDispatched ({scope = '', terms = []}) {
@@ -638,7 +661,9 @@ class ViewPlansBuilding extends WComponent {
     if (plan !== this.plan) {
       this.plan = plan
       this.unobserveItems()
-      const devices = plan.devices === undefined ? [] : [devicesItem('hidden'), ...DEVICE_TEXTS.map(({name}) => devicesItem(name))]
+      const devices = plan.devices === undefined
+        ? []
+        : [devicesItem('hidden'), ...DEVICE_TEXTS.map(({name}) => devicesItem(name)), ...HA_QUANTITIES.map(({key}) => devicesItem(key))]
       this.observeItems([...plan.layers.map(({layer}) => layerItem(layer)), ...devices])
       if (plan.devices !== undefined && cardScopes.includes(plan.devices)) { openCards(plan.devices) }
       this.#load()
@@ -654,6 +679,9 @@ class ViewPlansBuilding extends WComponent {
   }
 
   cardsChangedDispatched ({scope}) { if (scope === this.plan?.devices) { this.#devices() } }
+
+  // les valeurs de Home Assistant ont changé : la couche des dispositifs est redessinée
+  haStatesChangedDispatched () { this.#devices() }
 
   // une nature montrée ou cachée (le menu des couches) : l'item des natures cachées
   plansNatureDispatched ({nature = '', value = ''}) {
@@ -788,7 +816,8 @@ class ViewPlansBuilding extends WComponent {
       return value === undefined || value === '' ? shown : value !== 'no'
     }).map(({name}) => name)
     const hidden = String(this.items[devicesItem('hidden')] ?? '').split('|').filter(text => text !== '')
-    const html = devicesSvg(table.rows, {texts, hidden})
+    const values = HA_QUANTITIES.map(({key}) => key).filter(key => this.items[devicesItem(key)] === 'yes')
+    const html = devicesSvg(table.rows, {texts, hidden, values})
     // avant la marque (en dessous d'elle), sinon à la fin
     let top = svg.querySelector('#mapmarker')
     while (top !== null && top.parentNode !== svg) { top = top.parentNode }

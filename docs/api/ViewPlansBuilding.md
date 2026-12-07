@@ -28,5 +28,6 @@ lu une fois par page, `readPlan`), à la largeur de la vue ; la page défile ver
 | événement | `cardsChanged` | entrée | `{scope: string}` | La table des dispositifs a changé : la couche est redessinée. |
 | événement | `plansNature` | entrée | `{nature: string, value: string}` | Une nature des dispositifs montrée ou cachée (le menu). |
 | événement | `plansNatureAll` | entrée | `{value: string}` | Toutes les natures montrées (`yes`) ou cachées (`no`). |
+| événement | `haStatesChanged` | entrée | `{}` | Les valeurs de Home Assistant ont changé : la couche des dispositifs est redessinée. |
 | item | `view-plans-$-pc-wall` | entrée |  | Une couche montrée (un item par couche, `-pc-` ou `-phone-`, voir `layerItem`). |
 | item | `view-plans-$-pc-devices-hidden` | entrée |  | Les natures cachées, et les textes écrits (voir `devicesItem`). |

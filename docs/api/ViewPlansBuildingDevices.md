@@ -2,13 +2,16 @@
 
 Classe `ViewPlansBuildingDevices` hérite de `WComponent` · élément `<view-plans-building-devices>` · groupe `view-components` · source [`components/view-components/view-plans.mjs`](../../components/view-components/view-plans.mjs)
 
-Le menu des dispositifs du plan d'un logement qui en a (`devices` de `BUILDING_PLANS`), en deux colonnes (l'une
+Le menu des dispositifs du plan d'un logement qui en a (`devices` de `BUILDING_PLANS`), en trois colonnes (l'une
 sous l'autre sur un écran étroit) ; dans le bandeau de la vue (action `plansBuildingDevices`) et à gauche de
 l'en-tête.
 
 - **Montrés** : une case par nature des dispositifs gérés (`deviceNatures`), qui émet `plansNature` ; « Tous » et
   « Aucun » (`plansNatureAll`) les règlent d'un coup. Un dispositif est montré si sa nature est cochée.
-- **Détails** : les textes écrits à côté de chaque point (`DEVICE_TEXTS`), chacun son item (`devicesItem`).
+- **Détails** : les champs de la fiche écrits à côté de chaque point (`DEVICE_TEXTS`), chacun son item
+  (`devicesItem`).
+- **Valeurs (Home Assistant)** : les grandeurs écrites sous les détails (`HA_QUANTITIES`, aucune par défaut), une
+  ligne par valeur, chacune son item.
 
 ## Interface
 

@@ -1,6 +1,6 @@
 # API
 
-198 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+199 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -33,6 +33,7 @@
 | [CardTable](CardTable.md) | classe |  |
 | [com-cards](com-cards.module.md) | module |  |
 | [com-chapters](com-chapters.module.md) | module |  |
+| [com-home-assistant](com-home-assistant.module.md) | module |  |
 | [com-novels](com-novels.module.md) | module |  |
 | [ComCardsController](ComCardsController.md) | classe | `WController` |
 
