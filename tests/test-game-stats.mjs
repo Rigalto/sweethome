@@ -65,6 +65,7 @@ describe('Statistiques — les calculs de la vue', () => {
 // un onglet factice : la copie locale, le tableur de Drive (null : pas de tableur), les lignes en attente
 const drive = {exists: false, created: 0, pulls: 0}
 const sheets = new Map()
+const synced = [] // les onglets envoyés (sync)
 const fakeSheet = game => {
   const sheet = {
     rows: null,
@@ -72,7 +73,8 @@ const fakeSheet = game => {
     load: async () => sheet.rows,
     pull: async () => { drive.pulls++; if (!drive.exists) { return null } sheet.rows ??= []; sheet.pending = []; return sheet.rows },
     create: async rows => { drive.created++; drive.exists = true; sheet.rows = [...rows]; sheet.pending = []; return sheet.rows },
-    put: async row => { (sheet.rows ??= []).push(row); sheet.pending.push(row.Fin) }
+    put: async row => { (sheet.rows ??= []).push(row); sheet.pending.push(row.Fin) },
+    sync: async () => { synced.push(game) }
   }
   sheets.set(game, sheet)
   return sheet
@@ -106,5 +108,13 @@ describe('Statistiques — le contrôleur', async () => {
   const pulls = drive.pulls
   bus.emit('gameEnded', ended('takuzu', {at: '2026-12-07T16:00:00'}))
   assert('… lu une seule fois par session', (await gameStats.rows('takuzu')).length === 2 && drive.pulls === pulls)
+  // « Mettre à jour toutes les informations »
+  await gameStats.sync()
+  assert('sync : chaque onglet ouvert envoie ses parties', synced.length === sheets.size && synced.includes('takuzu'))
+  changed.length = 0
+  const before = drive.pulls
+  await gameStats.forget()
+  assert('forget : la vue prévenue, tout est à relire', changed.length === 1 && changed[0] === null)
+  await gameStats.rows('takuzu')
+  assert('… l\'onglet relu dans Drive', drive.pulls === before + 1)
 })
-

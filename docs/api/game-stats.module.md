@@ -28,6 +28,8 @@ dans un tableur de Google Drive ; la vue des statistiques (à venir) lit ce tabl
   onglet, statistiques grisées. Une partie plus longue que `maxDuration` (2 h par défaut) compte dans le nombre de
   parties, pas dans les temps ni les scores (« écartées »). Lue par `gameStats.rows(game)`, refaite à chaque
   `gameStatsChanged`.
+- **« Mettre à jour toutes les informations »** (en-tête) : les parties qui attendent partent d'abord dans Drive
+  (`sync`) ; une fois les copies locales oubliées, chaque onglet est relu dans Drive, et la vue avec (`forget`).
 
 ## Exports
 

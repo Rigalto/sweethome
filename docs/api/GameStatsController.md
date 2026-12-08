@@ -10,7 +10,7 @@ Le contrôleur des statistiques : écrit chaque fin de partie dans l'onglet de s
 | --- | --- | --- | --- | --- |
 | événement | `gameEnded` | entrée | `{game: string, outcome: string, score: ?number, duration: number, at: string, device: string, details: object}` | Une partie finie. |
 | événement | `googleConnected` | entrée | `{}` | Les onglets qui ont des lignes en attente sont ouverts. |
-| événement | `gameStatsChanged` | sortie |  | `{game}` : une partie écrite dans la copie locale. |
+| événement | `gameStatsChanged` | sortie |  | `{game}` : une partie écrite dans la copie locale ; `{game: null}` : tout est à relire (`forget`). |
 
 ## Méthodes
 
@@ -28,3 +28,18 @@ locale.
 ### idle()
 
 Attend la fin des écritures en cours (tests).
+
+### sync()
+
+Envoie dans Drive les parties qui attendent (« Mettre à jour toutes les informations », avant d'oublier les
+copies locales).
+
+**Renvoie** `Promise<void>` 
+
+### forget()
+
+Après l'oubli des copies locales (« Mettre à jour toutes les informations », `DriveSheet.forgetAll`) : chaque
+onglet sera relu dans Drive à sa prochaine demande ; la vue est prévenue (`gameStatsChanged {game: null}`) et
+relit tout.
+
+**Renvoie** `Promise<void>` 

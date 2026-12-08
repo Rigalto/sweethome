@@ -5,6 +5,7 @@ import '/components/app-components/app-search.mjs'
 import {GOOGLE_CLIENT_ID} from '/components/config/com-param-brick.mjs'
 import {driveConfig} from '/components/com-components/com-google-drive.mjs'
 import {forgetCards, reopenCards, syncCards} from '/components/com-components/com-cards.mjs'
+import {gameStats} from '/components/game-components/game-stats.mjs'
 
 const PINNED_ITEM = 'header-right-pinned'
 const PINNED_DEFAULT = 'history'
@@ -169,9 +170,9 @@ const unsent = count => count > 1
  * - **Impression** : `window.print()`.
  * - **Rafraîchissement** : relit les items de configuration dans Drive (si connecté), les recharge, puis applique de nouveau la
  *   route courante (`router.resolve()`, qui émet `routeChanged`) pour que les vues se redessinent ; remet à 0 les compteurs d'erreurs (`$global.errors`).
- *   Les tables des fiches : les changements qui attendent partent dans Drive ; s'il en reste, une
+ *   Les tables des fiches et les statistiques des jeux : les changements qui attendent partent dans Drive ; s'il en reste, une
  *   confirmation ; puis la mémoire et les copies locales sont vidées, et les tables ouvertes relues depuis Drive, après
- *   les items (toujours les items d'abord).
+ *   les items (toujours les items d'abord) ; les statistiques des jeux sont relues dans Drive (`gameStats.forget()`).
  *
  * Une seule instance, `appHeaderRightController`, créée au chargement du module.
  *
@@ -190,7 +191,8 @@ class AppHeaderRightController extends WController {
   appHeaderRightPrintDispatched () { window.print() }
 
   async appHeaderRightRefreshDispatched () {
-    // les tables des fiches : les changements qui attendent partent d'abord dans Drive
+    // les tables des fiches et les statistiques des jeux : les changements qui attendent partent d'abord dans Drive
+    await gameStats.sync().catch(error => console.error('AppHeaderRight : envoi des statistiques des jeux impossible', error))
     const left = await syncCards()
     if (left > 0) {
       showConfirm({
@@ -212,6 +214,7 @@ class AppHeaderRightController extends WController {
   // après le chargement des items
   async #refresh () {
     await forgetCards().catch(error => console.error('AppHeaderRight : effacement des copies des tableurs impossible', error))
+    gameStats.forget() // les statistiques des jeux : relues dans Drive (DriveSheet.forgetAll a vidé leurs copies)
     // comMqtt.disconnect()
     // setTimeout(comMqtt.connect, 100)
     driveConfig.pull() // connecté : les items changés dans Drive (ailleurs) reviennent

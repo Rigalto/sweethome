@@ -25,6 +25,8 @@
  *   onglet, statistiques grisées. Une partie plus longue que `maxDuration` (2 h par défaut) compte dans le nombre de
  *   parties, pas dans les temps ni les scores (« écartées »). Lue par `gameStats.rows(game)`, refaite à chaque
  *   `gameStatsChanged`.
+ * - **« Mettre à jour toutes les informations »** (en-tête) : les parties qui attendent partent d'abord dans Drive
+ *   (`sync`) ; une fois les copies locales oubliées, chaque onglet est relu dans Drive, et la vue avec (`forget`).
  *
  * @module game-stats
  */
@@ -176,7 +178,8 @@ export const freeKey = (at, taken) => {
  *
  * @listens {{game: string, outcome: string, score: ?number, duration: number, at: string, device: string, details: object}} gameEnded - Une partie finie.
  * @listens {{}} googleConnected - Les onglets qui ont des lignes en attente sont ouverts.
- * @fires gameStatsChanged - `{game}` : une partie écrite dans la copie locale.
+ * @fires gameStatsChanged - `{game}` : une partie écrite dans la copie locale ; `{game: null}` : tout est à relire
+ *   (`forget`).
  */
 export class GameStatsController extends WController {
   #sheets = new Map() // jeu → DriveSheet
@@ -212,6 +215,26 @@ export class GameStatsController extends WController {
 
   /** Attend la fin des écritures en cours (tests). */
   idle () { return this.#queue }
+
+  /**
+   * Envoie dans Drive les parties qui attendent (« Mettre à jour toutes les informations », avant d'oublier les
+   * copies locales).
+   * @returns {Promise<void>}
+   */
+  sync () { return this.#enqueue(() => Promise.all([...this.#sheets.values()].map(sheet => sheet.sync()))) }
+
+  /**
+   * Après l'oubli des copies locales (« Mettre à jour toutes les informations », `DriveSheet.forgetAll`) : chaque
+   * onglet sera relu dans Drive à sa prochaine demande ; la vue est prévenue (`gameStatsChanged {game: null}`) et
+   * relit tout.
+   * @returns {Promise<void>}
+   */
+  forget () {
+    return this.#enqueue(() => {
+      this.#synced.clear()
+      this.emit('gameStatsChanged', {game: null})
+    })
+  }
 
   gameEndedDispatched (event) {
     const row = statsRow(event)
@@ -505,7 +528,8 @@ const percent = (part, count) => count === 0 ? '' : ` <span class="gst-muted">($
  *
  * @item {in,out} game-stats-tab - L'onglet montré : `general` ou le nom d'un jeu.
  * @item {in,out} game-stats-period - La période : `all` (défaut), `year`, `month`.
- * @listens gameStatsChanged - `{game}` : une partie écrite ; ses lignes relues, la vue refaite.
+ * @listens gameStatsChanged - `{game}` : une partie écrite ; ses lignes relues, la vue refaite ; `{game: null}` : tout
+ *   est relu.
  * @listens gameStatsCategory - `{game, value}` : la catégorie choisie dans l'onglet d'un jeu.
  */
 export class GameStats extends WComponent {
@@ -533,6 +557,10 @@ export class GameStats extends WComponent {
   }
 
   async gameStatsChangedDispatched ({game}) {
+    if (game === null) { // tout est à relire (« Mettre à jour toutes les informations »)
+      this.#load()
+      return
+    }
     if (this.rows === null || !(game in GAME_STATS)) { return }
     this.rows[game] = [...await gameStats.rows(game)]
     this.#render()

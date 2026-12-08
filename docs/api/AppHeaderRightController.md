@@ -7,9 +7,9 @@ Les actions de l'en-tête qui ne dépendent pas de son affichage.
 - **Impression** : `window.print()`.
 - **Rafraîchissement** : relit les items de configuration dans Drive (si connecté), les recharge, puis applique de nouveau la
   route courante (`router.resolve()`, qui émet `routeChanged`) pour que les vues se redessinent ; remet à 0 les compteurs d'erreurs (`$global.errors`).
-  Les tables des fiches : les changements qui attendent partent dans Drive ; s'il en reste, une
+  Les tables des fiches et les statistiques des jeux : les changements qui attendent partent dans Drive ; s'il en reste, une
   confirmation ; puis la mémoire et les copies locales sont vidées, et les tables ouvertes relues depuis Drive, après
-  les items (toujours les items d'abord).
+  les items (toujours les items d'abord) ; les statistiques des jeux sont relues dans Drive (`gameStats.forget()`).
 
 Une seule instance, `appHeaderRightController`, créée au chargement du module.
 
