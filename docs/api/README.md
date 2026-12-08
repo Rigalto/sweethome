@@ -1,6 +1,6 @@
 # API
 
-204 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+205 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -70,6 +70,7 @@
 | [GamePuzzleSettings](GamePuzzleSettings.md) | classe | `WComponent` |
 | [GameStats](GameStats.md) | classe | `WComponent` |
 | [GameStatsController](GameStatsController.md) | classe | `WController` |
+| [GameStatsSettings](GameStatsSettings.md) | classe | `WComponent` |
 | [GameSudoku](GameSudoku.md) | classe | `WComponent` |
 | [GameSudokuLevel](GameSudokuLevel.md) | classe | `WComponent` |
 | [GameTakuzu](GameTakuzu.md) | classe | `WComponent` |

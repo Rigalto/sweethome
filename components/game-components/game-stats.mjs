@@ -16,7 +16,8 @@
  *   passent une à la fois (pas deux créations du tableur). Sans compte Google, les lignes attendent dans la copie
  *   locale (`DriveSheet`) ; à la connexion, les onglets qui ont des lignes en attente sont ouverts (et le tableur
  *   créé au besoin).
- * - **La vue** (`game-stats`, route `#gam/gst/table`) : une période (tout, 12 mois, 30 jours), puis des onglets :
+ * - **La vue** (`game-stats`, route `#gam/gst/table`) : la période (tout, 12 mois, 30 jours ; menu de l'engrenage de
+ *   la barre de la vue, `game-stats-settings`), puis des onglets :
  *   **Général** (une ligne par jeu : parties, gagnées, perdues, abandonnées, temps, dernière partie ; un clic ouvre
  *   l'onglet du jeu ; le temps de jeu par jour, en minutes) et un onglet par jeu, avec l'icône de sa brique (sur
  *   téléphone, l'icône seule) : sa catégorie (`groups` : le niveau et l'appareil au démineur…), le résumé, les dix
@@ -33,6 +34,7 @@ import {addDays, formatDuration, formatNumber, today as localDay} from 'ricochet
 import 'ricochet/ui/rc-bar-chart.mjs'
 import 'ricochet/ui/rc-tabs.mjs'
 import {universBricksIcon} from '/components/config/com-param-brick.mjs'
+import '/components/view-components/view-shared.mjs' // <view-title>
 import {googleAccount} from 'ricochet/adapters/google.mjs'
 import {DriveSheet} from 'ricochet/adapters/drive-sheet.mjs'
 import {LOCAL_DATABASE} from '/components/com-components/com-google-drive.mjs'
@@ -468,8 +470,11 @@ const PERIOD_OPTIONS = 'Tout#all|12 derniers mois#year|30 derniers jours#month'
 
 css(/* css */ `
 game-stats .gst-body { padding: .5rem 1rem 1rem; }
-game-stats .gst-period { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-game-stats .gst-period rc-select { width: 14rem; }
+/* un long graphique défile, sans élargir la vue (sa largeur ne compte pas dans celle de la page) */
+game-stats rc-bar-chart { display: block; contain: inline-size; }
+game-stats-settings { display: grid; gap: .3rem; min-width: 14rem; }
+game-stats-settings > span { font-size: .85em; color: var(--rc-text-muted); }
+game-stats rc-tabs { margin-top: .25rem; }
 game-stats rc-tab { padding-top: .75rem; }
 game-stats h4 { margin: 1rem 0 .4rem; }
 game-stats .gst-summary { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
@@ -503,7 +508,7 @@ export class GameStats extends WComponent {
     this.items = {}
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title></view-title>
+        <view-title actions="gameStatsSettings"></view-title>
         <div class="gst-body"><p class="gst-muted">Lecture des statistiques…</p></div>
       </div>`)
     this.elBody = this.element.querySelector('.gst-body')
@@ -550,8 +555,6 @@ export class GameStats extends WComponent {
     const shown = Object.fromEntries(Object.entries(this.rows).map(([game, rows]) => [game, periodRows(rows, period, today)]))
     const tab = (value, label, icon, html) => `<rc-tab value="${value}" ${this.phone && value !== 'general' ? `label="" title="${escapeHtml(label)}"` : `label="${escapeHtml(label)}"`} icon="${icon}">${html}</rc-tab>`
     this.elBody.innerHTML = /* html */ `
-      <div class="gst-period"><span>Période</span>
-        <rc-select data-item="${PERIOD_ITEM}" options="${PERIOD_OPTIONS}" value="${period}" label="Période"></rc-select></div>
       <rc-tabs data-item="${TAB_ITEM}" value="${escapeHtml(this.items[TAB_ITEM] || 'general')}">
         ${tab('general', 'Général', 'gamestat', this.#general(shown, today))}
         ${Object.entries(GAME_STATS).map(([game, stats]) => tab(game, stats.label, universBricksIcon[stats.brick] ?? '', this.#game(game, shown[game]))).join('')}
@@ -643,3 +646,16 @@ export class GameStats extends WComponent {
   }
 }
 WComponent.define('game-stats', GameStats)
+
+/**
+ * Les réglages des statistiques, dans le menu de l'engrenage de la barre de la vue : la période.
+ *
+ * @item {in,out} game-stats-period - La période : `all` (défaut), `year`, `month`.
+ */
+export class GameStatsSettings extends WComponent {
+  attach () {
+    this.innerHTML(/* html */ `<span>Période</span>
+      <rc-select data-item="${PERIOD_ITEM}" options="${PERIOD_OPTIONS}" label="Période"></rc-select>`)
+  }
+}
+WComponent.define('game-stats-settings', GameStatsSettings)

@@ -19,7 +19,8 @@ dans un tableur de Google Drive ; la vue des statistiques (à venir) lit ce tabl
   passent une à la fois (pas deux créations du tableur). Sans compte Google, les lignes attendent dans la copie
   locale (`DriveSheet`) ; à la connexion, les onglets qui ont des lignes en attente sont ouverts (et le tableur
   créé au besoin).
-- **La vue** (`game-stats`, route `#gam/gst/table`) : une période (tout, 12 mois, 30 jours), puis des onglets :
+- **La vue** (`game-stats`, route `#gam/gst/table`) : la période (tout, 12 mois, 30 jours ; menu de l'engrenage de
+  la barre de la vue, `game-stats-settings`), puis des onglets :
   **Général** (une ligne par jeu : parties, gagnées, perdues, abandonnées, temps, dernière partie ; un clic ouvre
   l'onglet du jeu ; le temps de jeu par jour, en minutes) et un onglet par jeu, avec l'icône de sa brique (sur
   téléphone, l'icône seule) : sa catégorie (`groups` : le niveau et l'appareil au démineur…), le résumé, les dix
@@ -56,6 +57,7 @@ dans un tableur de Google Drive ; la vue des statistiques (à venir) lit ce tabl
 | `scoreBars` | function | Les barres des scores des dernières parties (les plus récentes à droite), un mois marqué à son changement. |
 | `playBars` | function | Les barres du temps de jeu par jour, en minutes, tous jeux confondus (sans les parties écartées) : de la première partie à aujourd'hui (au plus `limit` jours), le premier de chaque mois marqué. |
 | `GameStats` | class | Les statistiques des jeux (route `#gam/gst/table`) : la période, l'onglet Général, un onglet par jeu. |
+| `GameStatsSettings` | class | Les réglages des statistiques, dans le menu de l'engrenage de la barre de la vue : la période. |
 
 ## Détails
 
@@ -238,3 +240,7 @@ partie à aujourd'hui (au plus `limit` jours), le premier de chaque mois marqué
 ### GameStats
 
 Les statistiques des jeux (route `#gam/gst/table`) : la période, l'onglet Général, un onglet par jeu.
+
+### GameStatsSettings
+
+Les réglages des statistiques, dans le menu de l'engrenage de la barre de la vue : la période.

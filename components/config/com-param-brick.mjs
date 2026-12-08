@@ -733,6 +733,8 @@ export const viewActions = {
   minesSettings: {icon: 'cog', title: 'Réglages : le niveau, la taille et les bombes', content: 'game-mines-settings'},
   // puzzle : les réglages (niveau, lignes, colonnes et images du niveau personnalisé), dans un menu
   puzzleSettings: {icon: 'cog', title: 'Réglages : le niveau, la taille et les images', content: 'game-puzzle-settings'},
+  // statistiques des jeux : la période, dans un menu
+  gameStatsSettings: {icon: 'cog', title: 'Réglages : la période des statistiques', content: 'game-stats-settings'},
   // aliens : le son, un bouton à deux états (item 'game-aliens-volume' : 'yes' par défaut, ou 'no')
   aliensSoundOff: {
     icon: 'volume',
