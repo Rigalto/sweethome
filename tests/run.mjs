@@ -30,6 +30,7 @@ const REGISTRY = [
   {name: 'TakuzuGame', file: './test-takuzu-game.mjs'},
   {name: 'Wordle', file: './test-wordle.mjs'},
   {name: 'WordleGame', file: './test-wordle-game.mjs'},
+  {name: 'Mastermind', file: './test-mastermind.mjs'},
   {name: '421', file: './test-421.mjs'},
   {name: '421Game', file: './test-421-game.mjs'},
   {name: 'Mines', file: './test-mines.mjs'},

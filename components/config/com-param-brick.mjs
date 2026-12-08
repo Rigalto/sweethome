@@ -41,6 +41,7 @@ export const universBricksIcon = {
   loc: 'loc',
   met: 'cloudsun',
   min: 'bomb',
+  mmd: 'mastermind',
   not: 'clipboard',
   nov: 'novels',
   obj: 'object',
@@ -96,7 +97,7 @@ export const brickOfUnivers = {
   hom: ['pln', 'dev', 'not', 'met', 'has'],
   ele: ['not', 'ord', 'tdp', 'obj', 'stl', 'tsk'],
   prg: ['not', 'icn', 'ajx', 'cnf', 'cev', 'tml', 'rco', 'doc'],
-  gam: ['not', 'twm', 'wrd', 'fto', 'sdk', 'min', 'puz', 'tkz', 'bko', 'ast', 'alx', 'spi', 'gst', 'sxb'],
+  gam: ['not', 'twm', 'wrd', 'fto', 'sdk', 'min', 'puz', 'tkz', 'mmd', 'bko', 'ast', 'alx', 'spi', 'gst', 'sxb'],
   sim: ['not', 'lif', 'bra', 'gol', 'crt', 'wfc', 'plf', 'flk', 'frc', 'phy'],
   rom: ['nov', 'tom', 'chp', 'scn', 'not', 'chr', 'loc', 'acc', 'spt', 'evt', 'rad'], // la recherche : la recherche globale
   inv: ['plv', 'not', 'stk', 'woo', 'bok'],
@@ -187,6 +188,7 @@ export const modeOfBrick = {
   lif: 'evolution',
   min: 'mines',
   met: 'meteo',
+  mmd: 'mastermind',
   phy: 'physics',
   plf: 'particles',
   pli: 'plantation',
@@ -226,6 +228,7 @@ export const viewOfMode = {
   puzzle: {module: 'game-components/game-puzzle.mjs', tag: 'game-puzzle'},
   sudoku: {module: 'game-components/game-sudoku.mjs', tag: 'game-sudoku'},
   'sudoku-edit': {module: 'game-components/game-sudoku.mjs', tag: 'game-sudoku'}, // la saisie de l'énoncé
+  mastermind: {module: 'game-components/game-mastermind.mjs', tag: 'game-mastermind'},
   takuzu: {module: 'game-components/game-takuzu.mjs', tag: 'game-takuzu'},
   'takuzu-edit': {module: 'game-components/game-takuzu.mjs', tag: 'game-takuzu'}, // la saisie de l'énoncé
   wordle: {module: 'game-components/game-wordle.mjs', tag: 'game-wordle'},
@@ -732,6 +735,9 @@ export const viewActions = {
   // démineur : les réglages (niveau, taille et bombes du niveau personnalisé), dans un menu
   minesSettings: {icon: 'cog', title: 'Réglages : le niveau, la taille et les bombes', content: 'game-mines-settings'},
   // puzzle : les réglages (niveau, lignes, colonnes et images du niveau personnalisé), dans un menu
+  // mastermind : une nouvelle partie ; les réglages (colonnes, couleurs, doubles) de la prochaine partie, dans un menu
+  mastermindNew: {icon: 'redo', title: 'Nouvelle partie', dataEvent: 'mastermindNew'},
+  mastermindSettings: {icon: 'cog', title: 'Réglages de la prochaine partie : colonnes, couleurs, doubles', content: 'game-mastermind-settings'},
   puzzleSettings: {icon: 'cog', title: 'Réglages : le niveau, la taille et les images', content: 'game-puzzle-settings'},
   // statistiques des jeux : la période, dans un menu
   gameStatsSettings: {icon: 'cog', title: 'Réglages : la période des statistiques', content: 'game-stats-settings'},

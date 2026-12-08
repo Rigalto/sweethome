@@ -90,6 +90,14 @@ export const GAME_STATS = {
       ['cleared', 'Dégagées'], ['moves', 'Coups'], ['shuffles', 'Mélanges']],
     groups: ['Niveau', 'Appareil']
   },
+  mastermind: {
+    label: 'Mastermind',
+    brick: 'mmd',
+    better: 'low',
+    unit: 'essais',
+    columns: [['columns', 'Colonnes'], ['colors', 'Couleurs'], ['doubles', 'Doubles', YES_NO], ['attempts', 'Essais']],
+    groups: ['Colonnes', 'Couleurs', 'Doubles']
+  },
   breakout: {
     label: 'Casse-brique',
     brick: 'bko',

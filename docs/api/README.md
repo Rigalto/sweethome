@@ -1,6 +1,6 @@
 # API
 
-205 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+209 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -64,6 +64,8 @@
 | [GameAsteroids](GameAsteroids.md) | classe | `WComponent` |
 | [GameBreakout](GameBreakout.md) | classe | `WComponent` |
 | [GameInvaders](GameInvaders.md) | classe | `WComponent` |
+| [GameMastermind](GameMastermind.md) | classe | `WComponent` |
+| [GameMastermindSettings](GameMastermindSettings.md) | classe | `WComponent` |
 | [GameMines](GameMines.md) | classe | `WComponent` |
 | [GameMinesSettings](GameMinesSettings.md) | classe | `WComponent` |
 | [GamePuzzle](GamePuzzle.md) | classe | `WComponent` |
@@ -78,6 +80,8 @@
 | [GameWordle](GameWordle.md) | classe | `WComponent` |
 | [InvadersController](InvadersController.md) | classe | `WController` |
 | [InvadersGame](InvadersGame.md) | classe |  |
+| [MastermindController](MastermindController.md) | classe | `WController` |
+| [MastermindGame](MastermindGame.md) | classe |  |
 | [MinesController](MinesController.md) | classe | `WController` |
 | [MinesGrid](MinesGrid.md) | classe |  |
 | [PuzzleBoard](PuzzleBoard.md) | classe |  |
