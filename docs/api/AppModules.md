@@ -12,7 +12,8 @@ Chaque module a un emplacement, vide et masqué tant qu'il n'est pas affiché. �
 l'affichage change sont touchés : un module qui apparaît est chargé (`import()`, une seule fois) puis monté, si la
 route n'a pas changé entre-temps ; un module qui disparaît est retiré. Les autres restent tels quels, avec leur état.
 
-La zone n'est affichée que si l'item `modules-visible` vaut `yes` (bouton de l'en-tête) ; elle est dans la palette
+La zone n'est affichée que si l'item `modules-pc-visible` (PC) ou `modules-phone-visible` (téléphone) vaut `yes`
+(bouton de l'en-tête) : un réglage par appareil ; elle est dans la palette
 `module` de Ricochet, nuance `medium`.
 
 ```html
@@ -24,4 +25,5 @@ La zone n'est affichée que si l'item `modules-visible` vaut `yes` (bouton de l'
 | Type | Nom | Sens | Description |
 | --- | --- | --- | --- |
 | événement | `routeChanged` | entrée | Les modules affichés en dépendent. |
-| item | `modules-visible` | entrée | `yes` : la zone est affichée. |
+| item | `modules-pc-visible` | entrée | PC : `yes`, la zone est affichée. |
+| item | `modules-phone-visible` | entrée | Téléphone : `yes`, la zone est affichée. |

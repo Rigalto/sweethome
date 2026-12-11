@@ -6,6 +6,7 @@ import {GOOGLE_CLIENT_ID} from '/components/config/com-param-brick.mjs'
 import {driveConfig} from '/components/com-components/com-google-drive.mjs'
 import {forgetCards, reopenCards, syncCards} from '/components/com-components/com-cards.mjs'
 import {gameStats} from '/components/game-components/game-stats.mjs'
+import {MODULES_ITEM} from '/components/app-components/app-modules.mjs'
 
 const PINNED_ITEM = 'header-right-pinned'
 const PINNED_DEFAULT = 'history'
@@ -16,7 +17,7 @@ const ACTIONS = {
   search: {tag: 'app-search', label: 'Rechercher dans tous les univers'},
   print: {icon: 'print', label: 'Imprimer cette page', attrs: 'data-event="appHeaderRightPrint"'},
   refresh: {icon: 'sync', label: 'Mettre à jour toutes les informations', attrs: 'data-event="appHeaderRightRefresh"'},
-  modules: {icon: 'tableplus', label: 'Afficher les modules', attrs: 'data-item="modules-visible"'},
+  modules: {icon: 'tableplus', label: 'Afficher les modules', attrs: `data-item="${MODULES_ITEM}"`},
   theme: {tag: 'app-theme-button', label: 'Affichage'},
   card: {tag: 'app-card-goto', label: 'Afficher une fiche par son identifiant'}
 }
@@ -82,7 +83,8 @@ app-header-right .row.debug { padding-left: .55em; min-height: 44px; }
  * @fires appHeaderRightPrint - Clic sur l'impression.
  * @fires appHeaderRightRefresh - Clic sur le rafraîchissement.
  * @fires appHeaderRightHistory - Clic sur la page précédente.
- * @item {in/out} modules-visible - `yes` : la zone des modules est affichée.
+ * @item {in/out} modules-pc-visible - PC : `yes`, la zone des modules est affichée.
+ * @item {in/out} modules-phone-visible - Téléphone : `yes`, la zone des modules est affichée.
  * @item {in/out} header-right-pinned - Téléphone : l'action épinglée (`history`, `search`, `print`, `refresh`,
  *   `modules`, `theme` ou `card`).
  */
@@ -115,7 +117,7 @@ export class AppHeaderRight extends WComponent {
         </div>`)
     }
     this.listen(['historyEmpty'])
-    this.observeItems(this.phone ? ['modules-visible', PINNED_ITEM] : ['modules-visible'])
+    this.observeItems(this.phone ? [MODULES_ITEM, PINNED_ITEM] : [MODULES_ITEM])
     this.#refresh()
     // les clics des rc-icon-button sont traités par les actions data-* de Ricochet : pas de gestionnaire de clic
   }
@@ -145,7 +147,7 @@ export class AppHeaderRight extends WComponent {
   historyEmptyDispatched () { this.#refresh() }
 
   itemsChanged (items) {
-    this.modulesVisible = items['modules-visible'] || 'no'
+    this.modulesVisible = items[MODULES_ITEM] || 'no'
     if (this.phone) {
       const pinned = ACTIONS[items[PINNED_ITEM]] === undefined ? PINNED_DEFAULT : items[PINNED_ITEM]
       if (pinned !== this.pinned) {

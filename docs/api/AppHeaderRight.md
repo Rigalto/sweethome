@@ -40,5 +40,6 @@ Une action épinglée qui est désactivée reste affichée, grisée.
 | événement | `appHeaderRightPrint` | sortie |  | Clic sur l'impression. |
 | événement | `appHeaderRightRefresh` | sortie |  | Clic sur le rafraîchissement. |
 | événement | `appHeaderRightHistory` | sortie |  | Clic sur la page précédente. |
-| item | `modules-visible` | entrée/sortie |  | `yes` : la zone des modules est affichée. |
+| item | `modules-pc-visible` | entrée/sortie |  | PC : `yes`, la zone des modules est affichée. |
+| item | `modules-phone-visible` | entrée/sortie |  | Téléphone : `yes`, la zone des modules est affichée. |
 | item | `header-right-pinned` | entrée/sortie |  | Téléphone : l'action épinglée (`history`, `search`, `print`, `refresh`, `modules`, `theme` ou `card`). |

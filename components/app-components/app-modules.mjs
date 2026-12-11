@@ -1,4 +1,4 @@
-import {WComponent, css, escapeHtml} from 'ricochet/ricochet.mjs'
+import {WComponent, css, displayMode, escapeHtml} from 'ricochet/ricochet.mjs'
 import {modulesOfZone} from '/components/config/com-param-brick.mjs'
 import '/components/mod-components/mod-container.mjs'
 import '/components/mod-components/mod-navigation.mjs' // l'historique des pages est suivi dès le démarrage
@@ -17,6 +17,9 @@ app-modules > div:not([hidden]) { display: grid; gap: var(--spacing-3); margin-b
 const framesOf = ({frames}) => frames.map(({header, module, content}) =>
   `<mod-container header="${escapeHtml(header)}" module="${module}" content="${content}"></mod-container>`).join('')
 
+/** L'item qui montre la zone des modules : un par mode d'affichage (`modules-pc-visible`, `modules-phone-visible`). */
+export const MODULES_ITEM = `modules-${displayMode}-visible`
+
 /**
  * La zone des modules, à droite de la vue : les modules utiles à la route courante, dans un ordre fixe. La liste des
  * modules, l'ordre, le fichier de chacun, la condition de son affichage et ses cadres sont dans la table
@@ -28,14 +31,16 @@ const framesOf = ({frames}) => frames.map(({header, module, content}) =>
  * l'affichage change sont touchés : un module qui apparaît est chargé (`import()`, une seule fois) puis monté, si la
  * route n'a pas changé entre-temps ; un module qui disparaît est retiré. Les autres restent tels quels, avec leur état.
  *
- * La zone n'est affichée que si l'item `modules-visible` vaut `yes` (bouton de l'en-tête) ; elle est dans la palette
+ * La zone n'est affichée que si l'item `modules-pc-visible` (PC) ou `modules-phone-visible` (téléphone) vaut `yes`
+ * (bouton de l'en-tête) : un réglage par appareil ; elle est dans la palette
  * `module` de Ricochet, nuance `medium`.
  *
  * ```html
  * <app-modules></app-modules>
  * ```
  *
- * @item {in} modules-visible - `yes` : la zone est affichée.
+ * @item {in} modules-pc-visible - PC : `yes`, la zone est affichée.
+ * @item {in} modules-phone-visible - Téléphone : `yes`, la zone est affichée.
  * @listens routeChanged - Les modules affichés en dépendent.
  */
 export class AppModules extends WComponent {
@@ -49,12 +54,12 @@ export class AppModules extends WComponent {
     this.shown = new Map() // nom → le module est affiché
     this.route = null
     this.visible = null
-    this.observeItems(['modules-visible'])
+    this.observeItems([MODULES_ITEM])
     this.listen('routeChanged') // la route courante arrive en fin de tâche, puis à chaque changement
   }
 
   itemsChanged (items) {
-    const visible = items['modules-visible'] === 'yes'
+    const visible = items[MODULES_ITEM] === 'yes'
     if (visible === this.visible) { return }
     this.visible = visible
     this.element.hidden = !visible
