@@ -302,10 +302,10 @@ WComponent.define('view-plans-plantation', ViewPlansPlantation)
 // ////////////////////////////////////////////
 
 /**
- * Les plans d'un logement, par univers-brique : le fichier SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et
- * les couches : un groupe du SVG
- * par sa classe (`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs
- * placés par SweetHome sur le plan (`devicesSvg`).
+ * Les plans d'un logement (et le schéma de l'architecture informatique, `hom-arc`), par univers-brique : le fichier
+ * SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et les couches : un groupe du SVG par sa classe
+ * (`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs placés par
+ * SweetHome sur le plan (`devicesSvg`).
  *
  * Le fichier fournit la marque (`<use id="mapmarker" href="#marker">`, la pointe en bas, 48 unités sous son haut, 24 à
  * droite de son bord) : elle peut changer sans code.
@@ -329,6 +329,22 @@ export const BUILDING_PLANS = {
       {layer: 'fus24', label: 'PCC (F24-28)', shown: false},
       {layer: 'fus26', label: 'Prise Séjour (F26-27)', shown: false},
       {layer: 'fus29', label: 'Télérupteur (F29)', shown: false}
+    ]
+  },
+  // l'architecture informatique de la maison : un schéma, ses couches sont les flux
+  'hom-arc': {
+    folder: 'hom/arc',
+    name: 'architecture.svg',
+    layers: [
+      {layer: 'boxes', label: 'Éléments', shown: true},
+      {layer: 'reseau', label: 'Réseau', shown: false},
+      {layer: 'alimentation', label: 'Alimentation', shown: false},
+      {layer: 'domotique', label: 'Domotique', shown: true},
+      {layer: 'surveillance', label: 'Surveillance', shown: false},
+      {layer: 'vpn', label: 'VPN', shown: false},
+      {layer: 'photos', label: 'Photos', shown: false},
+      {layer: 'sauvegardes', label: 'Sauvegardes', shown: false},
+      {layer: 'sweethome', label: 'SweetHome', shown: false}
     ]
   },
   'inv-plv': {

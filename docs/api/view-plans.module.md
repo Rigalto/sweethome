@@ -21,7 +21,7 @@ Google Drive (`BUILDING_PLANS`). Les fonctions communes aux plans y sont.
 | `plantationSvg` | function | Le plan des plantations en SVG : les balcons empilés dans leur ordre (`BALCONIES`), chacun avec son nom au-dessus de son rectangle et ses pots (`<rect>` ; `<circle>` pour un ovale aussi large que haut, `<ellipse>` sinon), le nom de la plante centré sur le pot, une bulle au survol (étiquette, plante, nature, note). |
 | `plansItem` | function | Les items de configuration du plan des plantations (`$` : l'univers et la brique de la route) : un balcon montré (`view-plans-$-loggia`… : `yes` ou `no`, montré tant qu'il n'est pas réglé), la grille montrée (`view-plans-$-grid`, cachée tant qu'elle n'est pas réglée). |
 | `layerItem` | function | L'item de configuration d'une couche du plan d'un logement (`$` : l'univers et la brique de la route), propre au PC ou au téléphone : `view-plans-$-pc-wall`, `view-plans-$-phone-wall`… (`yes` ou `no` ; selon `shown` de `BUILDING_PLANS` tant qu'il n'est pas réglé). |
-| `BUILDING_PLANS` | const | Les plans d'un logement, par univers-brique : le fichier SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et les couches : un groupe du SVG par sa classe (`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs placés par SweetHome sur le plan (`devicesSvg`). |
+| `BUILDING_PLANS` | const | Les plans d'un logement (et le schéma de l'architecture informatique, `hom-arc`), par univers-brique : le fichier SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et les couches : un groupe du SVG par sa classe (`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs placés par SweetHome sur le plan (`devicesSvg`). |
 | `cleanSvg` | function | Le texte d'un SVG prêt à être mis dans la page : sans scripts, sans `<foreignObject>`, sans attributs `on…` ni liens `javascript:` (un `xlink:` non déclaré est accepté, comme dans une page HTML) ; ses règles `<style>` limitées au plan (imbriquées dans `view-plans-building .vpb-plan`) ; sans `width` ni `height` (mis à la largeur de la vue, `viewBox` ajoutée si elle manque). |
 | `planCoord` | function | Les coordonnées d'un chemin `#<univers>/plv/<x,y>` (ou `pln`) : `{x, y}` ; `null` sans coordonnées valides. |
 | `DEVICE_TEXTS` | const | Les textes d'un dispositif que la couche Dispositifs peut écrire à côté de son point : le champ de la fiche, son libellé (dans le menu des dispositifs), écrit par défaut ou non. |
@@ -82,10 +82,10 @@ ou au téléphone : `view-plans-$-pc-wall`, `view-plans-$-phone-wall`… (`yes` 
 
 ### BUILDING_PLANS
 
-Les plans d'un logement, par univers-brique : le fichier SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et
-les couches : un groupe du SVG
-par sa classe (`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs
-placés par SweetHome sur le plan (`devicesSvg`).
+Les plans d'un logement (et le schéma de l'architecture informatique, `hom-arc`), par univers-brique : le fichier
+SVG dans Google Drive (`SweetHome/data/<folder>/<name>`) et les couches : un groupe du SVG par sa classe
+(`<g class="wall">`), son libellé, montré par défaut ou non ; `devices` : la table des dispositifs placés par
+SweetHome sur le plan (`devicesSvg`).
 
 Le fichier fournit la marque (`<use id="mapmarker" href="#marker">`, la pointe en bas, 48 unités sous son haut, 24 à
 droite de son bord) : elle peut changer sans code.

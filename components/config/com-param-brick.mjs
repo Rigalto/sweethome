@@ -9,6 +9,7 @@ export const universBricksIcon = {
   acc: 'object',
   ajx: 'ajax',
   alx: 'ufo',
+  arc: 'sitemap',
   arr: 'wateringcan',
   ast: 'comet',
   bko: 'breakout',
@@ -94,7 +95,7 @@ export const universDefaultPath = {
 
 // la liste des briques pour chaque univers
 export const brickOfUnivers = {
-  hom: ['pln', 'dev', 'not', 'met', 'has'],
+  hom: ['pln', 'arc', 'dev', 'not', 'met', 'has'],
   ele: ['not', 'ord', 'tdp', 'obj', 'stl', 'tsk'],
   prg: ['not', 'icn', 'ajx', 'cnf', 'cev', 'tml', 'rco', 'doc'],
   gam: ['not', 'twm', 'wrd', 'fto', 'sdk', 'min', 'puz', 'tkz', 'mmd', 'bko', 'ast', 'alx', 'spi', 'gst', 'sxb'],
@@ -126,6 +127,7 @@ export const brickIsUrl = {
   has: 'http://homeassistant.local:8123' // la console de Home Assistant, sur le réseau local
 }
 export const brickIsPlan = {
+  arc: 'yes',
   pln: 'yes',
   plv: 'yes',
   pli: 'yes'
@@ -171,6 +173,7 @@ export const brickOnDevice = (brick, mode) => !(mode === 'phone' ? brickOnlyOnPC
 // le mode d'affichage des briques qui ont leur propre vue ; les autres ont une liste de fiches ('cards')
 export const modeOfBrick = {
   ajx: 'ajax',
+  arc: 'planinv',
   alx: 'aliens',
   ast: 'asteroids',
   bko: 'breakout',
@@ -262,7 +265,7 @@ export const viewOfMode = {
   'cards-edit': {module: 'view-components/view-cards.mjs', tag: 'view-cards-edit'},
   // le plan des plantations (brique pli), calculé depuis la brique plt du même univers
   plantation: {module: 'view-components/view-plans.mjs', tag: 'view-plans-plantation'},
-  // le plan d'un logement (briques plv et pln) : un fichier SVG dans Google Drive
+  // le plan d'un logement (briques plv et pln), l'architecture informatique (arc) : un fichier SVG dans Google Drive
   planinv: {module: 'view-components/view-plans.mjs', tag: 'view-plans-building', header: 'view-plans-building-header'},
   // un objet en 3D (fichier STL d'une fiche Impressions 3D)
   stl: {module: 'view-components/view-stl.mjs', tag: 'view-stl', header: 'view-stl-header'},

@@ -36,6 +36,7 @@ paramText.universLong = {
 
 // libellés relatifs aux briques
 paramText.brickLowerPluralLong = {
+  arc: 'architecture',
   pln: 'plan',
   pli: 'plan',
   plv: 'plan',
@@ -97,6 +98,7 @@ paramText.brickLowerPluralLong = {
 }
 
 paramText.brickUpperPluralLong = {
+  arc: 'Architecture',
   pln: 'Plan',
   pli: 'Plan',
   plv: 'Plan',
@@ -164,6 +166,7 @@ paramText.brickUpperPluralLong = {
 }
 
 paramText.brickUpperSingularShort = {
+  arc: 'Architecture',
   pln: 'Plan',
   pli: 'Plan',
   plv: 'Plan',
@@ -225,6 +228,7 @@ paramText.brickUpperSingularShort = {
 }
 
 paramText.brickUpperPluralShort = {
+  arc: 'Architecture',
   pln: 'Plan',
   pli: 'Plan',
   plv: 'Plan',
@@ -286,6 +290,7 @@ paramText.brickUpperPluralShort = {
 }
 
 paramText.brickAuPluralShort = {
+  arc: 'à l\'architecture',
   pln: 'au plan',
   pli: 'au plan',
   plv: 'au plan',
@@ -347,6 +352,7 @@ paramText.brickAuPluralShort = {
 }
 
 paramText.brickAuPluralLong = {
+  arc: 'à l\'architecture informatique',
   pln: 'au plan',
   pli: 'au plan',
   plv: 'au plan',
@@ -703,6 +709,7 @@ paramText.viewUpperSingularLong = {
   plt: 'Liste des plantations',
   rad: 'Outils',
   grp: 'Liste des groupes',
+  arc: 'Architecture informatique',
   pln: 'Plan',
   pli: 'Plan',
   plv: 'Plan',
@@ -763,6 +770,7 @@ paramText.viewDeSingularLong = {
   plt: 'de la plantation',
   rad: 'de l\'outil',
   grp: 'du groupe',
+  arc: 'de l\'architecture informatique',
   pln: 'du plan',
   pli: 'du plan',
   plv: 'du plan',
