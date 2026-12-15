@@ -405,8 +405,8 @@ export class ViewMqttSettings extends WComponent {
   attach () {
     this.innerHTML(/* html */ `
       <div>Broker MQTT : <span class="vmq-state"></span></div>
-      <rc-input data-item="${MQTT_URL_ITEM}" label="Adresse" placeholder="wss://broker:8081"></rc-input>
-      <rc-input data-item="${MQTT_USER_ITEM}" label="Utilisateur" placeholder="Vide : sans identification"></rc-input>
+      <rc-input data-item="${MQTT_URL_ITEM}" label="Adresse" placeholder="Adresse du broker (wss://…:8081)"></rc-input>
+      <rc-input data-item="${MQTT_USER_ITEM}" label="Utilisateur" placeholder="Utilisateur (vide : sans identification)"></rc-input>
       <div class="vmq-row">
         <rc-input type="password" name="password" label="Mot de passe" placeholder="Mot de passe"></rc-input>
         <rc-text-button name="save">Enregistrer</rc-text-button>
@@ -494,9 +494,9 @@ export class ViewMqttSubscriptions extends WComponent {
       </div>
       <div class="vmq-list"></div>
       <div class="vmq-add">
-        <rc-input name="topic" label="Topic" placeholder="zigbee2mqtt/Salon thermomètre"></rc-input>
-        <rc-input name="label" label="Libellé" placeholder="Facultatif"></rc-input>
-        <rc-input name="group" label="Groupe" placeholder="Facultatif"></rc-input>
+        <rc-input name="topic" label="Topic" placeholder="Topic (ex. zigbee2mqtt/Salon thermomètre)"></rc-input>
+        <rc-input name="label" label="Libellé" placeholder="Libellé (facultatif)"></rc-input>
+        <rc-input name="group" label="Groupe" placeholder="Groupe (facultatif, existant ou nouveau)"></rc-input>
         <datalist></datalist>
         <div class="vmq-message"></div>
         <div><rc-text-button name="add">Ajouter</rc-text-button></div>
