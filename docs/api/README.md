@@ -1,6 +1,6 @@
 # API
 
-209 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
+213 entrées, générées par `tools/doc.mjs`. Ne pas modifier à la main.
 
 ## app-components
 
@@ -189,6 +189,7 @@
 | --- | --- | --- |
 | [IconDraft](IconDraft.md) | classe |  |
 | [IconEditController](IconEditController.md) | classe | `WController` |
+| [MqttController](MqttController.md) | classe | `WController` |
 | [view-cards](view-cards.module.md) | module |  |
 | [view-plans](view-plans.module.md) | module |  |
 | [view-radar](view-radar.module.md) | module |  |
@@ -228,6 +229,9 @@
 | [ViewIconsMagnify](ViewIconsMagnify.md) | classe | `WComponent` |
 | [ViewMeteo](ViewMeteo.md) | classe | `WComponent` |
 | [ViewMeteoKey](ViewMeteoKey.md) | classe | `WComponent` |
+| [ViewMqtt](ViewMqtt.md) | classe | `WComponent` |
+| [ViewMqttSettings](ViewMqttSettings.md) | classe | `WComponent` |
+| [ViewMqttSubscriptions](ViewMqttSubscriptions.md) | classe | `WComponent` |
 | [ViewPlansBuilding](ViewPlansBuilding.md) | classe | `WComponent` |
 | [ViewPlansBuildingDevices](ViewPlansBuildingDevices.md) | classe | `WComponent` |
 | [ViewPlansBuildingHeader](ViewPlansBuildingHeader.md) | classe | `WComponent` |

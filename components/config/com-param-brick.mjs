@@ -43,6 +43,7 @@ export const universBricksIcon = {
   met: 'cloudsun',
   min: 'bomb',
   mmd: 'mastermind',
+  mqt: 'mqtt',
   not: 'clipboard',
   nov: 'novels',
   obj: 'object',
@@ -58,6 +59,7 @@ export const universBricksIcon = {
   puz: 'puzzlepiece',
   rad: 'cog',
   rco: 'ricochet',
+  red: 'nodered',
   rom: 'novelsalt',
   scn: 'scene',
   sdk: 'sudoku',
@@ -95,9 +97,9 @@ export const universDefaultPath = {
 
 // la liste des briques pour chaque univers
 export const brickOfUnivers = {
-  hom: ['pln', 'arc', 'dev', 'not', 'met', 'has'],
+  hom: ['pln', 'arc', 'dev', 'not', 'met', 'mqt', 'has', 'red'],
   ele: ['not', 'ord', 'tdp', 'obj', 'stl', 'tsk'],
-  prg: ['not', 'icn', 'ajx', 'cnf', 'cev', 'tml', 'rco', 'doc'],
+  prg: ['not', 'icn', 'ajx', 'cnf', 'cev', 'mqt', 'tml', 'rco', 'doc'],
   gam: ['not', 'twm', 'wrd', 'fto', 'sdk', 'min', 'puz', 'tkz', 'mmd', 'bko', 'ast', 'alx', 'spi', 'gst', 'sxb'],
   sim: ['not', 'lif', 'bra', 'gol', 'crt', 'wfc', 'plf', 'flk', 'frc', 'phy'],
   rom: ['nov', 'tom', 'chp', 'scn', 'not', 'chr', 'loc', 'acc', 'spt', 'evt', 'rad'], // la recherche : la recherche globale
@@ -124,7 +126,9 @@ export const brickOfUniversString = {
 export const brickIsUrl = {
   twm: 'https://www.20minutes.fr/services/jeux',
   sxb: 'https://rigalto.github.io/sixty-below/', // Sixty-Below, ouvert dans un nouvel onglet
-  has: 'http://homeassistant.local:8123' // la console de Home Assistant, sur le réseau local
+  has: 'http://homeassistant.local:8123', // la console de Home Assistant, sur le réseau local
+  // la console de Node-RED : adresse provisoire, à remplacer par l'adresse IP fixe du conteneur (http://192.168.1.x:1880)
+  red: 'http://nodered.local:1880'
 }
 export const brickIsPlan = {
   arc: 'yes',
@@ -134,10 +138,10 @@ export const brickIsPlan = {
 }
 export const brickHasDialog = 'scn|not'
 export const brickHasProfil = 'chr'
-export const brickHasCalculator = 'acc|ajx|alx|arr|bko|bok|bra|cev|chp|chr|cnf|dev|doc|rco|ele|eph|evt|gam|grp|hom|icn|inv|lif|lis|lnk|loc|not|nov|obj|ord|pli|pln|plt|pl|pot|rad|rom|scn|sdk|spt|stk|stl|tdp|tml|tom|tsk|woo'
+export const brickHasCalculator = 'acc|ajx|alx|arr|bko|bok|bra|cev|chp|chr|cnf|dev|doc|rco|ele|eph|evt|gam|grp|hom|icn|inv|lif|lis|lnk|loc|mqt|not|nov|obj|ord|pli|pln|plt|pl|pot|rad|rom|scn|sdk|spt|stk|stl|tdp|tml|tom|tsk|woo'
 export const brickHasTrigo = 'icn'
 export const brickHasEncyclopedia = 'nov|tom|chp|scn|not|chr|loc|obj|acc|spt|evt|eph|wrd'
-export const brickHasEpoc = 'ajx|cev|cnf|tml'
+export const brickHasEpoc = 'ajx|cev|cnf|mqt|tml'
 export const brickHasCalendar = 'ord|nov|tom|chp|scn|tdp|arr|not|chr|evt|eph|tsk'
 export const brickHasSudoku = 'sdk'
 export const brickHasLink = 'dev|arr|not|ord|tdp|nov|tom|chp|scn|chr|loc|obj|acc|spt|evt|eph|plt|stk|woo|bok'
@@ -192,6 +196,7 @@ export const modeOfBrick = {
   min: 'mines',
   met: 'meteo',
   mmd: 'mastermind',
+  mqt: 'mqtt',
   phy: 'physics',
   plf: 'particles',
   pli: 'plantation',
@@ -222,6 +227,7 @@ export const viewOfMode = {
   config: {module: 'view-components/view-config.mjs', tag: 'view-config', header: 'view-config-header'},
   event: {module: 'view-components/view-event.mjs', tag: 'view-event', header: 'view-event-header'},
   meteo: {module: 'view-components/view-meteo.mjs', tag: 'view-meteo'},
+  mqtt: {module: 'view-components/view-mqtt.mjs', tag: 'view-mqtt'},
   mines: {module: 'game-components/game-mines.mjs', tag: 'game-mines'},
   aliens: {module: 'game-components/game-aliens.mjs', tag: 'game-aliens'},
   asteroids: {module: 'game-components/game-asteroids.mjs', tag: 'game-asteroids'},
@@ -549,6 +555,34 @@ export const viewActions = {
     pinned: true,
     items: ['view-config-static'],
     visible: ({items}) => items['view-config-static'] === 'no'
+  },
+  // MQTT : la liaison, les abonnements, l'historique (item 'view-mqtt-static', 'yes' : valeurs) ; vider en historique
+  mqttSettings: {icon: 'mqtt', title: 'Liaison avec le broker MQTT', content: 'view-mqtt-settings'},
+  mqttSubscriptions: {icon: 'cog', title: 'Abonnements aux topics MQTT', content: 'view-mqtt-subscriptions'},
+  mqttClear: {
+    icon: 'ban',
+    title: 'Vider l\'historique des messages',
+    dataEvent: 'viewMqttClear',
+    items: ['view-mqtt-static'],
+    visible: ({items}) => items['view-mqtt-static'] === 'no'
+  },
+  mqttHistory: {
+    icon: 'axisx',
+    title: 'Afficher l\'historique des messages',
+    dataItem: 'view-mqtt-static',
+    dataValue: 'no',
+    pinned: true,
+    items: ['view-mqtt-static'],
+    visible: ({items}) => items['view-mqtt-static'] !== 'no'
+  },
+  mqttValues: {
+    icon: 'list',
+    title: 'Afficher les valeurs des topics',
+    dataItem: 'view-mqtt-static',
+    dataValue: 'yes',
+    pinned: true,
+    items: ['view-mqtt-static'],
+    visible: ({items}) => items['view-mqtt-static'] === 'no'
   },
   // la documentation générée (Ricochet) : les filtres de la liste, ceux de la brique de la route
   apidocFilter: {icon: 'filter', title: 'Filtrer la liste', content: 'view-apidoc-filters'},

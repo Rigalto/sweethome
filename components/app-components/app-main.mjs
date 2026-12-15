@@ -4,6 +4,7 @@ import '/components/app-components/app-view.mjs'
 import '/components/app-components/app-modules.mjs'
 // les statistiques des jeux : écoutent les fins de partie dès le démarrage (rien sans partie finie)
 import '/components/game-components/game-stats.mjs'
+import '/components/view-components/view-mqtt.mjs' // le contrôleur MQTT écoute dès le démarrage
 // pré-chargement de tous les éléments d'interface
 import {defineChecks} from 'ricochet/ui/all.mjs'
 import {validationPattern} from '/components/config/com-param-brick.mjs'

@@ -93,6 +93,7 @@ paramText.brickLowerPluralLong = {
   cnf: 'items de configuration',
   cev: 'custom events',
   met: 'relevés météo',
+  mqt: 'messages MQTT',
   grp: 'groupes',
   lnk: 'liens'
 }
@@ -155,9 +156,10 @@ paramText.brickUpperPluralLong = {
   cnf: 'Items de configuration',
   cev: 'Custom events',
   met: 'Météo et qualité de l\'air',
+  mqt: 'Messages MQTT',
   grp: 'Groupes',
   lnk: 'Liens',
-  red: 'Node-RED',
+  red: 'Console de Node-RED',
   twm: 'Jeux de 20 minutes',
   has: 'Console de Home Assistant',
   sxb: 'Jeu Sixty-Below',
@@ -223,6 +225,7 @@ paramText.brickUpperSingularShort = {
   cnf: 'Configuration',
   cev: 'Custom event',
   met: 'Météo',
+  mqt: 'MQTT',
   grp: 'Groupe',
   lnk: 'Lien'
 }
@@ -285,6 +288,7 @@ paramText.brickUpperPluralShort = {
   cnf: 'Configuration',
   cev: 'Custom event',
   met: 'Météo',
+  mqt: 'MQTT',
   grp: 'Groupes',
   lnk: 'Liens'
 }
@@ -347,6 +351,7 @@ paramText.brickAuPluralShort = {
   cnf: 'aux items de configuration',
   cev: 'aux custom events',
   met: 'aux relevés météo',
+  mqt: 'aux messages MQTT',
   grp: 'aux groupes',
   lnk: 'aux liens'
 }
@@ -409,6 +414,7 @@ paramText.brickAuPluralLong = {
   cnf: 'aux items de configuration',
   cev: 'aux custom events',
   met: 'aux relevés météo',
+  mqt: 'aux messages MQTT',
   grp: 'aux groupes',
   lnk: 'aux liens'
 }
@@ -718,7 +724,8 @@ paramText.viewUpperSingularLong = {
   tml: 'Liste des enregistrements de la timeline',
   cnf: 'Liste des items de configuration',
   cev: 'Liste des custom events',
-  met: 'Météo et qualité de l\'air'
+  met: 'Météo et qualité de l\'air',
+  mqt: 'Messages MQTT'
 }
 
 paramText.viewDeSingularLong = {
@@ -779,7 +786,8 @@ paramText.viewDeSingularLong = {
   tml: 'de l\'enregistrement de la timeline',
   cnf: 'de l\'item de configuration',
   cev: 'du custom event',
-  met: 'du relevé météo'
+  met: 'du relevé météo',
+  mqt: 'des messages MQTT'
 
 }
 
