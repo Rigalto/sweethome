@@ -470,7 +470,7 @@ describe('Cards — les commandes (étiquette datée, dates ordonnées)', () => 
   assert('les champs ; la recherche', ord.map(f => f.name).join() ===
     'id,created,changed,label,group,title,reference,quantity,bought,delivery,supplier,nature,delivered,note,files,links,terms' &&
     isCardScope('ele', 'ord') && cardBricks.ord.sort === 'label' && cardBricks.ord.linkDate === 'bought')
-  assert('les livraisons renommées ; la case non cochée par défaut', of('delivery').label === 'Livraison prévue' && of('delivered').label === 'Livrée' &&
+  assert('les livraisons renommées ; la case non cochée par défaut', of('delivery').label === 'Livraison' && of('delivered').label === 'Livrée' &&
     of('delivered').labels.join() === 'Livrée,Non livrée' && newCard('ele-ord', ord, '2026-11-24').delivered === 'no')
   assert('la quantité : 0 accepté, 1 par défaut ; les dates facultatives', of('quantity').pattern === 'integerPositiveAndZero' &&
     newCard('ele-ord', ord, '2026-11-24').quantity === 1 && !of('bought').compulsory && !of('delivery').compulsory && newCard('ele-ord', ord, '2026-11-24').bought === '')
@@ -482,7 +482,7 @@ describe('Cards — les commandes (étiquette datée, dates ordonnées)', () => 
   assert('… la fiche : refaite et rendue unique, l\'autre ignorée', datedCard(rows[1], ord, rows).label === '20261124 Arduino_1' &&
     datedCard({id: 'o1', label: '20261124 Arduino', bought: '2026-11-24'}, ord, rows).label === '20261124 Arduino')
   const base = {id: 'o3', label: '20261124 Vis', quantity: 1, bought: '2026-11-24'}
-  assert('la livraison : pas avant l\'achat ; le jour même accepté', checkCard({...base, delivery: '2026-11-23'}, ord, rows).includes('Livraison prévue : pas avant « Achat » (24/11/2026).') &&
+  assert('la livraison : pas avant l\'achat ; le jour même accepté', checkCard({...base, delivery: '2026-11-23'}, ord, rows).includes('Livraison : pas avant « Achat » (24/11/2026).') &&
     checkCard({...base, delivery: '2026-11-24'}, ord, rows).length === 0 && checkCard({...base, bought: '', label: 'Vis', delivery: '2026-11-01'}, ord, rows).length === 0)
   assert('une date d\'achat : l\'étiquette commence par elle, suivie d\'un texte', checkCard({...base, label: '20261124'}, ord, rows).some(e => e.startsWith('Étiquette : la date de « Achat »')) &&
     crossErrors({...base, label: 'Vis'}, ord).length === 1)

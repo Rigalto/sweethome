@@ -300,6 +300,8 @@ view-card-columns { display: grid; gap: .1rem; min-width: 12rem; padding: .4rem;
  *
  * @listens routeChanged - La brique (ses champs : `com-param-fields.mjs`) et l'univers de la table.
  * @listens {{scope: string}} cardsChanged - Les fiches ont changé : les valeurs des énumérés sont refaites.
+ * @listens {{table: string}} fieldsChanged - Un champ d'une fiche modifié dans la liste (sans `cardsChanged`) : les
+ *   valeurs des énumérés et leur nombre de fiches sont refaits.
  * @listens cardsFiltersApply - Le bouton « Appliquer » (`linksFiltersApply` avec `lien`).
  * @listens cardsFiltersReset - Le bouton « Supprimer le filtrage » : les choix du panneau à vide.
  */
@@ -313,7 +315,7 @@ export class ViewCardFilters extends WComponent {
     const {items, events} = listKind(this.lien)
     this.ITEMS = items
     this.ev = events
-    this.listen(['routeChanged', 'cardsChanged', `${events}FiltersApply`, 'cardsFiltersReset'])
+    this.listen(['routeChanged', 'cardsChanged', 'fieldsChanged', `${events}FiltersApply`, 'cardsFiltersReset'])
   }
 
   routeChangedDispatched (route) {
@@ -361,6 +363,9 @@ export class ViewCardFilters extends WComponent {
 
   cardsChangedDispatched ({scope}) { if (scope === this.scope) { this.#options() } }
 
+  // une valeur changée dans une cellule de la liste : le nombre de fiches de chaque valeur, les valeurs disparues
+  fieldsChangedDispatched ({table}) { if (table === this.scope) { this.#options() } }
+
   // les choix du panneau deviennent les filtres
   linksFiltersApplyDispatched () { this.cardsFiltersApplyDispatched() }
 
@@ -402,6 +407,8 @@ WComponent.define('view-card-filters', ViewCardFilters)
  * @item {in/out} view-cards-$-bar - Le champ choisi (par défaut, le premier).
  * @listens routeChanged - La brique et l'univers de la table.
  * @listens {{scope: string}} cardsChanged - Les fiches ont changé : les valeurs du champ sont refaites.
+ * @listens {{table: string}} fieldsChanged - Un champ d'une fiche modifié dans la liste (sans `cardsChanged`) : les
+ *   valeurs du champ et leur nombre de fiches sont refaits.
  * @fires {{brick: string}} cardsFiltersClear - Le bouton qui vide les filtres.
  */
 export class ViewCardFilterBar extends WComponent {
@@ -410,7 +417,7 @@ export class ViewCardFilterBar extends WComponent {
     this.scope = ''
     this.choices = []
     this.field = null
-    this.listen(['routeChanged', 'cardsChanged'])
+    this.listen(['routeChanged', 'cardsChanged', 'fieldsChanged'])
   }
 
   routeChangedDispatched ({brick = '', scope = ''}) {
@@ -444,6 +451,9 @@ export class ViewCardFilterBar extends WComponent {
   }
 
   cardsChangedDispatched ({scope}) { if (scope === this.scope) { this.#options() } }
+
+  // une valeur changée dans une cellule de la liste : le nombre de fiches de chaque valeur, les valeurs disparues
+  fieldsChangedDispatched ({table}) { if (table === this.scope) { this.#options() } }
 
   #options () {
     if (this.field !== null) { setOptions(this.elValue.querySelector('rc-select'), choiceOptions(this.field, scopeRows(this.scope))) }

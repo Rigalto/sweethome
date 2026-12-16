@@ -25,5 +25,6 @@ Avec `lien` : les filtres de la liste des liens d'une fiche (table des liens, it
 | --- | --- | --- | --- | --- |
 | événement | `routeChanged` | entrée |  | La brique (ses champs : `com-param-fields.mjs`) et l'univers de la table. |
 | événement | `cardsChanged` | entrée | `{scope: string}` | Les fiches ont changé : les valeurs des énumérés sont refaites. |
+| événement | `fieldsChanged` | entrée | `{table: string}` | Un champ d'une fiche modifié dans la liste (sans `cardsChanged`) : les valeurs des énumérés et leur nombre de fiches sont refaits. |
 | événement | `cardsFiltersApply` | entrée |  | Le bouton « Appliquer » (`linksFiltersApply` avec `lien`). |
 | événement | `cardsFiltersReset` | entrée |  | Le bouton « Supprimer le filtrage » : les choix du panneau à vide. |
