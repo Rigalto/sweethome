@@ -1084,8 +1084,8 @@ export const cardBricks = {
     }, {
       name: 'delivery',
       column: 10,
-      label: 'Livraison prévue',
-      tooltip: 'Date de livraison prévue (pas avant l\'achat)',
+      label: 'Livraison',
+      tooltip: 'Date de livraison (pas avant l\'achat)',
       sortable: true,
       format: 'date',
       align: 'center',
