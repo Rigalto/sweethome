@@ -492,6 +492,11 @@ const BUILDING_MESSAGES = {
 // le plan de la route (univers-brique), ou undefined
 const routePlan = () => BUILDING_PLANS[`${router.current?.universe ?? ''}-${router.current?.brick ?? ''}`]
 
+// les actions du bandeau d'un plan : Home Assistant et les dispositifs seulement pour un plan qui en a. Les briques des
+// plans partagent le mode `planinv` : la vue et la zone de gauche de l'en-tête restent montées d'un plan à l'autre, et
+// suivent donc la route (pas seulement leur création)
+const planActions = plan => `${plan?.devices === undefined ? 'plansBuildingLayers' : 'haSettings plansBuildingLayers plansBuildingDevices'} plansUpload`
+
 css(/* css */ `
 view-plans-building .vpb-plan { padding: .5rem; }
 view-plans-building .vpb-plan > svg { display: block; width: 100%; height: auto; cursor: crosshair; }
@@ -604,15 +609,32 @@ class ViewPlansBuildingDevices extends WComponent {
 WComponent.define('view-plans-building-devices', ViewPlansBuildingDevices)
 
 /**
- * La zone de gauche de l'en-tête (PC) pour le plan d'un logement : les couches montrées.
+ * La zone de gauche de l'en-tête (PC) pour le plan d'un logement : les couches montrées ; les dispositifs et la liaison
+ * avec Home Assistant pour un plan qui en a. Elle reste montée d'un plan à l'autre (même mode) : refaite quand le plan
+ * de la route change.
  *
  * ```html
  * <view-plans-building-header></view-plans-building-header>
  * ```
+ *
+ * @listens {{scope: string}} routeChanged - Le plan de la route.
  */
 class ViewPlansBuildingHeader extends WComponent {
   attach () {
-    const devices = routePlan()?.devices === undefined
+    this.plan = undefined
+    this.#render(routePlan())
+    this.listen('routeChanged')
+  }
+
+  routeChangedDispatched ({scope = ''}) {
+    const plan = BUILDING_PLANS[scope]
+    if (plan !== undefined) { this.#render(plan) } // une route d'une autre brique : la zone va être retirée
+  }
+
+  #render (plan) {
+    if (plan === this.plan) { return }
+    this.plan = plan
+    const devices = plan?.devices === undefined
       ? ''
       : '<rc-dropdown flat icon="device" size="33" title="Dispositifs montrés et leurs détails" content="view-plans-building-devices"></rc-dropdown>' +
         '<rc-dropdown flat icon="homesignal" size="33" title="Liaison avec Home Assistant" content="com-home-assistant-settings"></rc-dropdown>'
@@ -654,9 +676,10 @@ class ViewPlansBuilding extends WComponent {
   attach () {
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
-        <view-title actions="${routePlan()?.devices === undefined ? 'plansBuildingLayers' : 'haSettings plansBuildingLayers plansBuildingDevices'} plansUpload"></view-title>
+        <view-title actions="${planActions(routePlan())}"></view-title>
         <div class="vpb-plan"></div>
       </div>`)
+    this.elTitle = this.element.querySelector('view-title')
     this.elPlan = this.element.querySelector('.vpb-plan')
     this.plan = undefined // BUILDING_PLANS de la route
     this.coord = null // les coordonnées de la marque
@@ -673,6 +696,7 @@ class ViewPlansBuilding extends WComponent {
     this.coord = planCoord(last)
     if (plan !== this.plan) {
       this.plan = plan
+      this.elTitle.setAttribute('actions', planActions(plan))
       if (plan.devices !== undefined) { startHomeAssistant() }
       this.unobserveItems()
       const devices = plan.devices === undefined
