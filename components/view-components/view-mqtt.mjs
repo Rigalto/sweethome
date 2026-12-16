@@ -9,7 +9,10 @@ import '/components/view-components/view-shared.mjs'
  *
  * - **Liaison** (`view-mqtt-settings`, première icône du bandeau, action `mqttSettings`) : l'adresse du broker (item
  *   `mqtt-url`, `wss://…` : une page servie en HTTPS n'ouvre que des WebSocket sécurisés), l'utilisateur (item
- *   `mqtt-user`) et le mot de passe (secret `mqtt` : gardé dans ce navigateur, jamais dans un item ni dans Drive).
+ *   `mqtt-user`) et le mot de passe (secret `mqtt` : gardé dans ce navigateur, jamais dans un item ni dans Drive) ;
+ *   l'identifiant de la fiche d'aide (item `view-mqtt-help`).
+ * - **Aide** (action `mqttHelp`, avant les abonnements) : ouvre la fiche du plan de nommage des topics
+ *   (`#card/<id>`) ; inactive tant que la fiche n'est pas donnée.
  * - **Abonnements** (`view-mqtt-subscriptions`, action `mqttSubscriptions`) : la liste des topics suivis, rangés en
  *   groupes (une automatisation, par exemple), chacun actif ou non. Ils sont dans l'item `mqtt-subscriptions`, une ligne
  *   par abonnement, quatre champs séparés par `|` : `<actif 1|0>|<groupe>|<topic>|<libellé>`. Le topic est un filtre
@@ -272,7 +275,7 @@ view-mqtt .vmq-retained { color: var(--rc-text-muted); }
  */
 export class ViewMqtt extends WComponent {
   attach () {
-    const actions = 'mqttSettings mqttSubscriptions mqttClear mqttHistory mqttValues'
+    const actions = 'mqttSettings mqttHelp mqttSubscriptions mqttClear mqttHistory mqttValues'
     this.innerHTML(/* html */ `
       <div class="view-frame" palette="view">
         <view-title brick="mqt" actions="${actions}"></view-title>
@@ -388,18 +391,21 @@ css(`
 view-mqtt-settings { display: grid; gap: var(--spacing-2); min-width: 20rem; max-width: 28rem; padding: var(--spacing-1); }
 view-mqtt-settings .vmq-row { display: flex; align-items: flex-end; gap: var(--spacing-2); }
 view-mqtt-settings .vmq-row > rc-input { flex: 1; }
+view-mqtt-settings .vmq-section { font-weight: 600; border-top: 1px solid var(--rc-border); padding-top: var(--spacing-2); }
 view-mqtt-settings .vmq-note { color: var(--rc-text-muted); font-size: .9em; }
 `, {name: 'view-mqtt-settings'})
 
 /**
  * La liaison avec le broker MQTT, première icône du bandeau de la vue (action `mqttSettings`) : son état, son adresse
  * (item `mqtt-url`), l'utilisateur (item `mqtt-user`) et le mot de passe (secret `mqtt` : gardé dans ce navigateur,
- * jamais dans un item ni dans Drive).
+ * jamais dans un item ni dans Drive) ; et, dans une seconde section, l'identifiant de la fiche d'aide (item
+ * `view-mqtt-help` : le plan de nommage des topics, ouvert par l'icône d'aide du bandeau).
  *
  * @listens {{kind: string}} mqttChanged - L'état de la liaison a pu changer.
  * @listens {{name: string}} secretChanged - Le mot de passe a été enregistré ou supprimé.
  * @item {inout} mqtt-url - L'adresse du broker.
  * @item {inout} mqtt-user - L'utilisateur.
+ * @item {inout} view-mqtt-help - L'identifiant de la fiche d'aide.
  */
 export class ViewMqttSettings extends WComponent {
   attach () {
@@ -415,7 +421,11 @@ export class ViewMqttSettings extends WComponent {
       <div class="vmq-note">Une page servie en HTTPS n'ouvre que des WebSocket sécurisés (<code>wss://</code>) : le
         broker est publié derrière <code>tailscale serve</code> ou un proxy TLS. Pour essayer :
         <code>wss://test.mosquitto.org:8081</code>, sans utilisateur. Le mot de passe est gardé dans ce navigateur
-        seulement.</div>`)
+        seulement.</div>
+      <div class="vmq-section">Aide</div>
+      <rc-input data-item="view-mqtt-help" label="Fiche d'aide" placeholder="Identifiant de la fiche du plan de nommage"></rc-input>
+      <div class="vmq-note">L'identifiant de la fiche (la fin de son adresse <code>#card/…</code>), ouverte par l'icône
+        d'aide du bandeau.</div>`)
     this.elState = this.element.querySelector('.vmq-state')
     this.elPassword = this.element.querySelector('[name="password"]')
     this.elSaved = this.element.querySelector('[name="saved"]')

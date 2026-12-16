@@ -556,8 +556,16 @@ export const viewActions = {
     items: ['view-config-static'],
     visible: ({items}) => items['view-config-static'] === 'no'
   },
-  // MQTT : la liaison, les abonnements, l'historique (item 'view-mqtt-static', 'yes' : valeurs) ; vider en historique
+  // MQTT : la liaison, l'aide, les abonnements, l'historique (item 'view-mqtt-static', 'yes' : valeurs) ; vider en historique
   mqttSettings: {icon: 'mqtt', title: 'Liaison avec le broker MQTT', content: 'view-mqtt-settings'},
+  // l'aide : la fiche du plan de nommage des topics (item 'view-mqtt-help', réglé dans la liaison)
+  mqttHelp: {
+    icon: 'questioncircle',
+    title: 'Plan de nommage des topics',
+    dataPath: ({items}) => `#card/${items['view-mqtt-help'] ?? ''}`,
+    items: ['view-mqtt-help'],
+    disabled: ({items}) => (items['view-mqtt-help'] ?? '').trim() === ''
+  },
   mqttSubscriptions: {icon: 'cog', title: 'Abonnements aux topics MQTT', content: 'view-mqtt-subscriptions'},
   mqttClear: {
     icon: 'ban',
