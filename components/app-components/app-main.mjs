@@ -70,6 +70,9 @@ app-main div:has(> app-view) {
 [display-mode="phone"] app-main > div { grid-template-columns: minmax(0, 1fr); }
 [display-mode="phone"] app-main div:has(> app-view) { grid-template-columns: minmax(0, 1fr) auto; }
 [display-mode="phone"] app-view { overflow-x: auto; }
+/* téléphone : la vue, qui défile en largeur, devient le bloc de référence des en-têtes de table « collants ». Ils s'y
+   placent à --app-header-height du haut de la vue et recouvrent les premières lignes : ils restent à leur place */
+[display-mode="phone"] app-view table.rc-table-sticky > thead > tr > th { top: 0; }
 `)
 
 class AppMain extends WComponent {
