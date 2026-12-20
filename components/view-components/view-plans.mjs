@@ -342,6 +342,7 @@ export const BUILDING_PLANS = {
       {layer: 'domotique', label: 'Domotique', shown: true},
       {layer: 'surveillance', label: 'Surveillance', shown: false},
       {layer: 'vpn', label: 'VPN', shown: false},
+      {layer: 'dns', label: 'DNS', shown: false},
       {layer: 'photos', label: 'Photos', shown: false},
       {layer: 'sauvegardes', label: 'Sauvegardes', shown: false},
       {layer: 'sweethome', label: 'SweetHome', shown: false}
