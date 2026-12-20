@@ -69,9 +69,15 @@ app-main div:has(> app-view) {
    dans sa zone, l'en-tête reste en place */
 [display-mode="phone"] app-main > div { grid-template-columns: minmax(0, 1fr); }
 [display-mode="phone"] app-main div:has(> app-view) { grid-template-columns: minmax(0, 1fr) auto; }
-[display-mode="phone"] app-view { overflow-x: auto; }
-/* téléphone : la vue, qui défile en largeur, devient le bloc de référence des en-têtes de table « collants ». Ils s'y
-   placent à --app-header-height du haut de la vue et recouvrent les premières lignes : ils restent à leur place */
+/* téléphone : la vue défile dans sa zone, en largeur (une table de nombreuses colonnes) comme en hauteur ; la page ne
+   défile plus, elle a la hauteur de l'écran. Une zone qui défile en largeur défile forcément aussi en hauteur : c'est
+   elle, et non la page, qui sert de repère aux éléments « collants ». Ils restent donc visibles en la faisant défiler :
+   l'en-tête d'une table en haut de la vue (top: 0, l'en-tête de l'application est au-dessus de la zone), les boutons
+   flottants (rc-floating-bar) en bas de l'écran */
+[display-mode="phone"] app-main > div { height: 100dvh; }
+[display-mode="phone"] app-main div:has(> app-view) { min-height: 0; }
+[display-mode="phone"] app-view { overflow: auto; overscroll-behavior: contain; }
+[display-mode="phone"] app-modules { overflow-y: auto; }
 [display-mode="phone"] app-view table.rc-table-sticky > thead > tr > th { top: 0; }
 `)
 

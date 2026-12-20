@@ -390,6 +390,7 @@ export class ViewApidoc extends WComponent {
     this.elementInnerHTML(this.elPage, markdownToHtml(text, {link: (href, html) => this.#link(href, html, entry)}))
     for (const table of this.elPage.querySelectorAll('table')) { table.classList.add('rc-table', 'rc-table-grid', 'rc-table-striped') }
     window.scrollTo(0, 0)
+    this.element.closest('app-view')?.scrollTo(0, 0) // téléphone : la vue défile dans sa zone
   }
 
   // un lien de la page : vers une autre page (dans l'application), vers GitHub, ou tel quel
